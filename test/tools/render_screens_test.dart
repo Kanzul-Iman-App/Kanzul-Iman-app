@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:holy_quran/data/app_state.dart';
 import 'package:holy_quran/data/quran_repo.dart';
 import 'package:holy_quran/screens/bookmarks_screen.dart';
-import 'package:holy_quran/screens/home_screen.dart';
+import 'package:holy_quran/screens/dashboard_screen.dart';
+import 'package:holy_quran/screens/quran_home_screen.dart';
 import 'package:holy_quran/screens/juz_index_screen.dart';
 import 'package:holy_quran/screens/settings_screen.dart';
 import 'package:holy_quran/screens/surah_index_screen.dart';
@@ -57,8 +58,9 @@ void main() {
           pixelRatio: _dpr);
     }
 
-    await shot('home', const HomeScreen());
-    await shot('home_menu', const HomeScreen(), before: () async {
+    await shot('dashboard', const DashboardScreen());
+    await shot('home', const QuranHomeScreen());
+    await shot('home_menu', const QuranHomeScreen(), before: () async {
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
     });

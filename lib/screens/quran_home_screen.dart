@@ -8,8 +8,9 @@ import 'juz_index_screen.dart';
 import 'settings_screen.dart';
 import 'surah_index_screen.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+/// Home of the Quran module: the menu of the original Holy Quran app.
+class QuranHomeScreen extends StatelessWidget {
+  const QuranHomeScreen({super.key});
 
   void _push(BuildContext context, Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -33,7 +34,6 @@ class HomeScreen extends StatelessWidget {
 
     return FramedScaffold(
       title: 'Holy Quran',
-      showBack: false,
       actions: [
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),

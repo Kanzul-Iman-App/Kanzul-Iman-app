@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'data/app_state.dart';
 import 'data/quran_repo.dart';
 import 'reader/reader_screen.dart';
-import 'screens/home_screen.dart';
+import 'screens/dashboard_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
 
@@ -30,10 +30,10 @@ class HolyQuranApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Holy Quran',
+      title: 'Kanzul Iman',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: const HomeScreen(),
+      home: const DashboardScreen(),
     );
   }
 }

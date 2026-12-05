@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:holy_quran/data/quran_repo.dart';
 import 'package:holy_quran/reader/layout.dart';
+import 'package:holy_quran/ui/theme.dart';
 
 Future<void> _load(String family, List<String> files) async {
   final loader = FontLoader(family);
@@ -22,7 +23,7 @@ final _flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? 'C:/src/flutter';
 final _materialFonts = '$_flutterRoot/bin/cache/artifacts/material_fonts';
 
 /// Android's Arabic UI font, from Android Studio's layout preview fonts.
-const kPreviewArabicFamily = 'NotoNaskhArabicUI';
+const kPreviewArabicFamily = kArabicFallbackFamily;
 const _layoutlibFonts =
     'C:/Program Files/Android/Android Studio/plugins/design-tools/resources/layoutlib/data/fonts';
 

@@ -59,9 +59,14 @@ class PageCurlView extends StatefulWidget {
 class _Turn {
   final bool forward;
   final Offset corner; // the lifted corner at rest (left edge)
+  final bool edgeGrip; // page held by the middle of its edge, not a corner
   Offset p; // where that corner is now
-  _Turn(this.forward, this.corner, this.p);
+  _Turn(this.forward, this.corner, this.p, {this.edgeGrip = false});
 }
+
+/// How much narrower the curled-over flap looks than a flat fold (the
+/// sheet rolls over instead of lying flat).
+const double _kFlapFore = 0.78;
 
 class _PageCurlViewState extends State<PageCurlView>
     with SingleTickerProviderStateMixin {
@@ -173,12 +178,13 @@ class _PageCurlViewState extends State<PageCurlView>
     final corner = Offset(0, _h);
     final from = _restFor(forward, corner);
     final to = _doneFor(forward, corner);
-    _turn = _Turn(forward, corner, from);
-    // Arc: the corner rises while it travels, like a hand turning a page.
+    _turn = _Turn(forward, corner, from, edgeGrip: true);
+    // The lower corner sags a little while the page travels, so the fold
+    // stays nearly upright and leans to the right at the top.
     _run(
-      (t) => Offset.lerp(from, to, t)! -
-          Offset(0, math.sin(math.pi * t) * _h * 0.16),
-      const Duration(milliseconds: 650),
+      (t) => Offset.lerp(from, to, t)! +
+          Offset(0, math.sin(math.pi * t) * _h * 0.07),
+      const Duration(milliseconds: 700),
       true,
       curve: Curves.easeInOut,
     );
@@ -216,15 +222,25 @@ class _PageCurlViewState extends State<PageCurlView>
         _dragStart = null;
         return;
       }
-      final corner = Offset(0, start.dy < _h / 2 ? 0 : _h);
-      _turn = _Turn(forward, corner, _restFor(forward, corner));
+      // Near the top or bottom the page is lifted by its corner; elsewhere
+      // it is held by the edge and turns with an almost upright fold.
+      final edge = start.dy > _h * 0.2 && start.dy < _h * 0.8;
+      final corner = Offset(0, !edge && start.dy < _h / 2 ? 0 : _h);
+      _turn = _Turn(forward, corner, _restFor(forward, corner), edgeGrip: edge);
       _dragActive = true;
     }
     final t = _turn!;
-    final liftSign = t.corner.dy == 0 ? 1.0 : -1.0;
-    final lift = liftSign * math.min(delta.dx.abs() * 0.2, _h * 0.1);
-    final p = _restFor(t.forward, t.corner) +
-        Offset(delta.dx * 1.15, delta.dy * 0.6 + lift);
+    final Offset p;
+    if (t.edgeGrip) {
+      final sag = math.min(delta.dx.abs() * 0.12, _h * 0.07);
+      p = _restFor(t.forward, t.corner) +
+          Offset(delta.dx * 1.15, sag + delta.dy * 0.35);
+    } else {
+      final liftSign = t.corner.dy == 0 ? 1.0 : -1.0;
+      final lift = liftSign * math.min(delta.dx.abs() * 0.2, _h * 0.1);
+      p = _restFor(t.forward, t.corner) +
+          Offset(delta.dx * 1.15, delta.dy * 0.6 + lift);
+    }
     setState(() => t.p = _constrain(p, t.corner));
   }
 
@@ -306,7 +322,7 @@ class _PageCurlViewState extends State<PageCurlView>
     ];
     final remaining = _clipHalfPlane(rect, m, n, true);
     final flap = _clipHalfPlane(rect, m, n, false);
-    final reflected = [for (final q in flap) _reflect(q, m, n)];
+    final reflected = [for (final q in flap) _fore(_reflect(q, m, n), m, n)];
     var extent = 1.0;
     for (final q in flap) {
       extent = math.max(extent, -((q - m).dx * n.dx + (q - m).dy * n.dy));
@@ -328,7 +344,7 @@ class _PageCurlViewState extends State<PageCurlView>
       if (flap.length >= 3)
         IgnorePointer(
           child: Transform(
-            transform: _reflectionMatrix(m, n),
+            transform: _foreMatrix(m, n)..multiply(_reflectionMatrix(m, n)),
             child: ClipPath(
               clipper: _PolyClipper(flap),
               child: Stack(fit: StackFit.expand, children: [
@@ -369,6 +385,25 @@ List<Offset> _clipHalfPlane(
 Offset _reflect(Offset x, Offset m, Offset n) {
   final k = 2 * ((x.dx - m.dx) * n.dx + (x.dy - m.dy) * n.dy);
   return x - n * k;
+}
+
+/// Squeezes a point on the folded-over side towards the fold line.
+Offset _fore(Offset x, Offset m, Offset n) {
+  final d = (x.dx - m.dx) * n.dx + (x.dy - m.dy) * n.dy;
+  return x - n * (d * (1 - _kFlapFore));
+}
+
+/// Affine version of [_fore]: scale by [_kFlapFore] along [n] about the
+/// line through [m].
+Matrix4 _foreMatrix(Offset m, Offset n) {
+  const k = _kFlapFore - 1;
+  final c = m.dx * n.dx + m.dy * n.dy;
+  return Matrix4(
+    1 + k * n.dx * n.dx, k * n.dx * n.dy, 0, 0, //
+    k * n.dx * n.dy, 1 + k * n.dy * n.dy, 0, 0,
+    0, 0, 1, 0,
+    -k * c * n.dx, -k * c * n.dy, 0, 1,
+  );
 }
 
 /// Affine reflection across the line through [m] with normal [n].
@@ -461,12 +496,13 @@ class _FlapShadePainter extends CustomPainter {
           m,
           m - n * extent,
           const [
-            Color(0x55000000),
-            Color(0x18000000),
+            Color(0x4D000000),
+            Color(0x14000000),
             Color(0x00FFFFFF),
-            Color(0x10000000),
+            Color(0x08000000),
+            Color(0x26000000),
           ],
-          const [0.0, 0.12, 0.55, 1.0],
+          const [0.0, 0.07, 0.3, 0.75, 1.0],
         ),
     );
   }

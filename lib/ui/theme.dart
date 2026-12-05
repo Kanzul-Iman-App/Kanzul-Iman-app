@@ -11,6 +11,12 @@ class AppColors {
   static const subtitle = Color(0xFFE3EBF7);
 }
 
+/// Arabic font tried for glyphs a Latin font lacks, such as Arabic-Indic
+/// digits set in Roboto. A phone finds a system Arabic font for these on its
+/// own; the preview renders, which have no system fonts, load Noto Naskh
+/// Arabic UI under this name.
+const kArabicFallbackFamily = 'NotoNaskhArabicUI';
+
 const kBlueStatusBar = SystemUiOverlayStyle(
   statusBarColor: AppColors.primaryDark,
   statusBarIconBrightness: Brightness.light,

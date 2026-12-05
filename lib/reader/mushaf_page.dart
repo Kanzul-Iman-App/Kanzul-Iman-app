@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/juz_meta.dart';
 import '../data/quran_repo.dart';
 import '../data/surah_meta.dart';
+import '../ui/theme.dart';
 import 'layout.dart';
 import 'ornaments.dart';
 
@@ -14,6 +15,7 @@ TextSpan numSpan(int n, double size, {bool parens = false}) => TextSpan(
       text: parens ? '(${arabicNum(n)})' : arabicNum(n),
       style: TextStyle(
         fontFamily: 'Roboto',
+        fontFamilyFallback: const [kArabicFallbackFamily],
         fontSize: size,
         color: Colors.black,
         fontWeight: FontWeight.w600,

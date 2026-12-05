@@ -4,14 +4,14 @@ The app offers only **Kanzul Iman**, the Quran translation of Imam Ahmad Raza Kh
 
 | Language | File |
 |---|---|
-| English | `kanzul_iman_en.json` |
-| Hindi | `kanzul_iman_hi.json` |
+| English | `kanzul_iman_en.json` (included; from Dawat-e-Islami, see `tool/fetch_kanzul_iman_en.py`) |
+| Hindi | `kanzul_iman_hi.json` (not added yet) |
 
 Until a file is added, the app shows the Arabic text with a "not added yet" note.
 
 ## Adding the text
 
-Write the translation as a UTF-8 text file with one verse per line, `surah|ayah|text`:
+Verse numbers follow the app's Mushaf: in Al-Fatihah, 1:1 is the Bismillah. Write the translation as a UTF-8 text file with one verse per line, `surah|ayah|text`:
 
 ```
 1|1|...

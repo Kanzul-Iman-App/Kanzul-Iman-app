@@ -14,7 +14,8 @@ void main() {
 
   test('pages cover the whole Quran without gaps', () {
     expect(repo.pageCount, greaterThan(800));
-    expect(repo.pages.first.ayahs.first, (1, 1));
+    expect(repo.pages.first.isTitle, isTrue);
+    expect(repo.pages[1].ayahs.first, (1, 1));
     expect(repo.pages.last.ayahs.last, (114, 6));
 
     var total = 0;
@@ -50,6 +51,21 @@ void main() {
       expect(page, greaterThan(last), reason: 'juz ${j.number}');
       expect(repo.pages[page - 1].ayahs, contains((j.surah, j.ayah)));
       last = page;
+    }
+  });
+
+  test('layout follows the 13-line Indo-Pak Mushaf', () {
+    expect(repo.surahStartPage(1), 2);
+    expect(repo.surahStartPage(2), 3);
+    for (final j in kJuz) {
+      expect(repo.juzStartPage(j.number), j.number == 1 ? 2 : 28 * (j.number - 1) + 1,
+          reason: 'juz ${j.number}');
+      // Every juz starts at the top of its page.
+      final p = repo.pages[repo.juzStartPage(j.number) - 1];
+      if (j.number > 1) expect(p.ayahs.first, (j.surah, j.ayah));
+    }
+    for (final p in repo.pages) {
+      expect(p.lines.length, 13, reason: 'page ${p.number}');
     }
   });
 

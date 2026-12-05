@@ -49,7 +49,7 @@ class Recitation extends ChangeNotifier {
     notifyListeners();
 
     final sources = <AudioSource>[];
-    for (final (s, a) in page.ayahs) {
+    for (final (s, a) in page.recitedAyahs) {
       if (a == 1 && s != 1 && s != 9) {
         sources.add(AudioSource.uri(Uri.parse(_url(reciter, 1, 1))));
       }

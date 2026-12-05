@@ -63,8 +63,8 @@ class MushafPage extends StatelessWidget {
     ];
 
     return Stack(children: [
-      // Header strip.
-      Positioned(
+      // Header strip (none on the title page).
+      if (!page.isTitle) Positioned(
         left: MushafLayout.frameLeft + 24,
         right: MushafLayout.sideMargin + 24,
         top: 0,
@@ -91,7 +91,7 @@ class MushafPage extends StatelessWidget {
         ),
       ),
       // Vertical juz label in the side margin.
-      Positioned(
+      if (!page.isTitle) Positioned(
         right: 0,
         width: MushafLayout.sideMargin,
         top: MushafLayout.frameTop + 40,
@@ -140,7 +140,7 @@ class MushafPage extends StatelessWidget {
   /// become ornamental panels, as in printed Mushafs.
   List<Widget> _slots(List<PageLine> lines) {
     const L = MushafLayout.linesPerPage;
-    final opening = page.number <= 2;
+    final opening = page.number <= 3; // title, Al-Fatihah, Al-Baqarah
     final out = <Widget>[];
     var i = 0;
     while (i < L) {
@@ -163,6 +163,7 @@ class MushafPage extends StatelessWidget {
         continue;
       }
       out.add(SizedBox(
+        width: double.infinity,
         height: MushafLayout.lineH,
         child: i < lines.length ? _line(lines[i]) : null,
       ));
@@ -204,6 +205,21 @@ class MushafPage extends StatelessWidget {
         );
       case LineKind.surahHeader:
         return _SurahHeader(kSurahs[l.surah - 1]);
+      case LineKind.title:
+        return CustomPaint(
+          painter: BismillahPainter(),
+          child: const Align(
+            alignment: Alignment(0, 0.6),
+            child: Text('اَلْقُرْاٰنُ الْكَرِيْمُ',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: MushafLayout.fontFamily,
+                  fontSize: 62,
+                  color: Colors.black,
+                  height: 1.0,
+                )),
+          ),
+        );
       case LineKind.text:
         return _textLine(l);
     }
@@ -243,9 +259,22 @@ class MushafPage extends StatelessWidget {
         ),
       );
     }
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: MushafLayout.linePad),
-      child: Align(alignment: const Alignment(0, 0.25), child: row),
+    // The text is laid out wider by 1/scaleX and condensed back, exactly as
+    // the pagination tool measured it.
+    final x = page.scaleX;
+    final content = LayoutBuilder(
+      builder: (context, c) => FittedBox(
+        fit: BoxFit.fill,
+        child: SizedBox(
+          width: c.maxWidth / x,
+          height: c.maxHeight,
+          child: Padding(
+            padding:
+                EdgeInsets.symmetric(horizontal: MushafLayout.linePad / x),
+            child: Align(alignment: const Alignment(0, 0.25), child: row),
+          ),
+        ),
+      ),
     );
     if (!l.highlight) return content;
     return Container(

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'juz_meta.dart';
 import 'surah_meta.dart';
 
-enum LineKind { text, surahHeader, bismillah, empty }
+enum LineKind { text, surahHeader, bismillah, title, empty }
 
 class PageLine {
   final LineKind kind;
@@ -30,6 +30,8 @@ class PageLine {
         return PageLine(LineKind.surahHeader, surah: j['s'] as int);
       case 'b':
         return const PageLine(LineKind.bismillah);
+      case 'T':
+        return const PageLine(LineKind.title);
       default:
         return const PageLine(LineKind.empty);
     }
@@ -40,14 +42,29 @@ class MushafPageData {
   final int number; // 1-based
   final int firstSurah, firstAyah, lastSurah, lastAyah;
   final List<PageLine> lines;
-  const MushafPageData(this.number, this.firstSurah, this.firstAyah,
-      this.lastSurah, this.lastAyah, this.lines);
 
-  int get juz => juzOf(lastSurah, lastAyah);
+  /// Horizontal condensing of the text, chosen per juz so that every juz
+  /// fills exactly 28 pages.
+  final double scaleX;
+
+  /// The decorated title page before Al-Fatihah. It carries Al-Waqi'ah
+  /// 56:77-80 but is not part of the reading order.
+  final bool isTitle;
+
+  const MushafPageData(this.number, this.firstSurah, this.firstAyah,
+      this.lastSurah, this.lastAyah, this.lines,
+      {this.scaleX = 1, this.isTitle = false});
+
+  int get juz => isTitle ? 1 : juzOf(lastSurah, lastAyah);
   SurahInfo get surah => kSurahs[lastSurah - 1];
+
+  /// Ayahs recited for this page: its own, or 56:77-80 on the title page.
+  List<(int, int)> get recitedAyahs =>
+      isTitle ? const [(56, 77), (56, 78), (56, 79), (56, 80)] : ayahs;
 
   /// All ayahs on this page in reading order, as (surah, ayah).
   List<(int, int)> get ayahs {
+    if (isTitle) return const [];
     final out = <(int, int)>[];
     var s = firstSurah, a = firstAyah;
     while (true) {
@@ -87,8 +104,10 @@ class QuranRepo {
     final out = <MushafPageData>[];
     for (var i = 0; i < list.length; i++) {
       final p = list[i] as Map<String, dynamic>;
-      final a = (p['a'] as List).cast<int>();
-      final z = (p['z'] as List).cast<int>();
+      final title = p['t'] == 1;
+      // The title page sorts before 1:1 (it "ends" at 1:0).
+      final a = title ? const [1, 0] : (p['a'] as List).cast<int>();
+      final z = title ? const [1, 0] : (p['z'] as List).cast<int>();
       out.add(MushafPageData(
         i + 1,
         a[0],
@@ -99,6 +118,8 @@ class QuranRepo {
           for (final l in p['l'] as List)
             PageLine.fromJson(l as Map<String, dynamic>)
         ],
+        scaleX: (p['x'] as num?)?.toDouble() ?? 1,
+        isTitle: title,
       ));
     }
     pages = out;

@@ -34,6 +34,6 @@ class MushafLayout {
   static const double linePad = 12;
   static const double lineWidth = textRight - textLeft - 2 * linePad;
 
-  static const double fontSize = 58;
+  static const double fontSize = 72;
   static const double minGap = 14;
 }

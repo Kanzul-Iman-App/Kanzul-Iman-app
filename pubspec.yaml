@@ -64,6 +64,7 @@ flutter:
     - assets/data/pages.json
     - assets/images/icon.png
     - assets/fonts/OFL.txt
+    - assets/translations/
 
   fonts:
     - family: DigitalKhatt

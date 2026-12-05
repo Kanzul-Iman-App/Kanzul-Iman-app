@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'data/app_state.dart';
 import 'data/quran_repo.dart';
+import 'features/registry.dart';
 import 'reader/reader_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'ui/theme.dart';
@@ -18,7 +19,12 @@ Future<void> main() async {
   });
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(kBlueStatusBar);
-  await Future.wait([AppState.instance.load(), QuranRepo.instance.load()]);
+  await Future.wait([
+    AppState.instance.load(),
+    QuranRepo.instance.load(),
+    for (final f in kFeatures)
+      if (f.init != null) f.init!(),
+  ]);
   openReader = (context, page) => Navigator.push(context,
       MaterialPageRoute(builder: (_) => ReaderScreen(initialPage: page)));
   runApp(const HolyQuranApp());

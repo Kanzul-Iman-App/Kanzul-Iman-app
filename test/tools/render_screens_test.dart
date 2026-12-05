@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:holy_quran/data/app_state.dart';
 import 'package:holy_quran/data/quran_repo.dart';
 import 'package:holy_quran/screens/bookmarks_screen.dart';
+import 'package:holy_quran/features/translation/translation_home_screen.dart';
+import 'package:holy_quran/features/translation/translation_reader_screen.dart';
 import 'package:holy_quran/screens/dashboard_screen.dart';
 import 'package:holy_quran/screens/quran_home_screen.dart';
 import 'package:holy_quran/screens/juz_index_screen.dart';
@@ -60,6 +62,8 @@ void main() {
 
     await shot('dashboard', const DashboardScreen());
     await shot('home', const QuranHomeScreen());
+    await shot('translation_home', const TranslationHomeScreen());
+    await shot('translation_reader', const TranslationReaderScreen(surah: 2));
     await shot('home_menu', const QuranHomeScreen(), before: () async {
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();

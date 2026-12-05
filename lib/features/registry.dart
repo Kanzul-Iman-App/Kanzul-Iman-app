@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../screens/quran_home_screen.dart';
 import 'app_feature.dart';
+import 'translation/translation_data.dart';
+import 'translation/translation_home_screen.dart';
 
 /// The modules on the dashboard, in display order.
 final List<AppFeature> kFeatures = [
@@ -11,6 +13,14 @@ final List<AppFeature> kFeatures = [
     subtitle: '13-line Indo-Pak Mushaf',
     icon: Icons.menu_book,
     builder: (_) => const QuranHomeScreen(),
+  ),
+  AppFeature(
+    id: 'translation',
+    title: 'Translation',
+    subtitle: 'Kanzul Iman · English, हिन्दी',
+    icon: Icons.translate,
+    builder: (_) => const TranslationHomeScreen(),
+    init: TranslationStore.instance.load,
   ),
   const AppFeature(
     id: 'prayer_times',

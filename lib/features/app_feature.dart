@@ -15,12 +15,16 @@ class AppFeature {
   /// Opens the module's first screen. Null while the module is planned.
   final WidgetBuilder? builder;
 
+  /// Loads the module's saved state; awaited once at app start.
+  final Future<void> Function()? init;
+
   const AppFeature({
     required this.id,
     required this.title,
     required this.subtitle,
     required this.icon,
     this.builder,
+    this.init,
   });
 
   bool get available => builder != null;

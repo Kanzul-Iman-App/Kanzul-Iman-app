@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:holy_quran/data/app_state.dart';
 import 'package:holy_quran/data/quran_repo.dart';
 import 'package:holy_quran/screens/bookmarks_screen.dart';
+import 'package:holy_quran/features/translation/translation_data.dart';
 import 'package:holy_quran/features/translation/translation_home_screen.dart';
 import 'package:holy_quran/features/translation/translation_reader_screen.dart';
 import 'package:holy_quran/features/namaz/namaz_history_screen.dart';
@@ -47,7 +48,7 @@ void main() {
     // On a phone, Arabic text falls back to the system's Noto Naskh Arabic.
     final base = buildTheme();
     final theme = base.copyWith(
-      textTheme: base.textTheme.apply(fontFamilyFallback: [kPreviewArabicFamily]),
+      textTheme: base.textTheme.apply(fontFamilyFallback: [kPreviewArabicFamily, kPreviewDevanagariFamily]),
     );
 
     Future<void> shot(String name, Widget screen,
@@ -98,6 +99,10 @@ void main() {
       ..now = DateTime.now;
     await shot('translation_home', const TranslationHomeScreen());
     await shot('translation_reader', const TranslationReaderScreen(surah: 2));
+    TranslationStore.instance.setLanguage('hi');
+    await shot('translation_reader_hi_fatihah', const TranslationReaderScreen(surah: 1));
+    await shot('translation_reader_hi', const TranslationReaderScreen(surah: 2));
+    TranslationStore.instance.setLanguage('en');
     await shot('home_menu', const QuranHomeScreen(), before: () async {
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();

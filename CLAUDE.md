@@ -12,7 +12,7 @@ modules:
 | Module | Status | Code |
 |---|---|---|
 | Holy Quran: 13-line Indo-Pak Mushaf, page-curl turning, recitation | Done | `lib/reader/`, `lib/screens/` |
-| Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | English done; Hindi in progress | `lib/features/translation/` |
+| Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | Done (English and Hindi) | `lib/features/translation/` |
 | Namaz Tracker: log the five daily prayers, history | Done | `lib/features/namaz/` |
 | Prayer Times | Placeholder ("Coming soon") | none yet |
 
@@ -90,14 +90,15 @@ modules:
   - Script: `tool/fetch_kanzul_iman_en.py`.
   - The site's translation type 3 is the English Kanz ul Iman. The site's
     labels are mixed up; type 8 is Kanz ul Irfan.
-- **Hindi (not done):**
-  - The site's Hindi (type 6) is Kanz ul Irfan, which is not acceptable.
-  - Source: the Dawat-e-Islami Hindi Kanz ul Iman PDF, which uses a legacy
-    font encoding.
-  - The extraction scripts are in the session scratchpad, not in the repo.
-  - Remaining problem: verse boundaries. Verse markers exist only in the
-    Arabic images, and surah-start detection still needs fixing.
-  - See `assets/translations/README.md`.
+- **Hindi:**
+  - Contents: 6,217 verses. The 19 muqatta'at-only verses, such as 2:1, have no
+    translation, as in the printed edition.
+  - Source: Dawat-e-Islami's Hindi Kanz ul Iman PDF. The site's Hindi (type 6)
+    is Kanz ul Irfan and is not used.
+  - Pipeline: `tool/hindi_kanzul_iman/` (see its README). It decodes the legacy
+    B-Bharati font, finds verse circles in the Arabic picture, and aligns the
+    text against the Urdu Kanz ul Iman, which is a reference only and not
+    shipped. The text was made by machine and should be proofread.
 
 ## Branding
 

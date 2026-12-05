@@ -5,9 +5,9 @@ The app offers only **Kanzul Iman**, the Quran translation of Imam Ahmad Raza Kh
 | Language | File |
 |---|---|
 | English | `kanzul_iman_en.json` (included; from Dawat-e-Islami, see `tool/fetch_kanzul_iman_en.py`) |
-| Hindi | `kanzul_iman_hi.json` (not added yet) |
+| Hindi | `kanzul_iman_hi.json` (included; from Dawat-e-Islami's Hindi edition, see `tool/hindi_kanzul_iman/`) |
 
-Until a file is added, the app shows the Arabic text with a "not added yet" note.
+If a file is missing, the app shows the Arabic text with a "not added yet" note. A verse missing from a file (such as the muqatta'at letters, 2:1) shows only its Arabic.
 
 ## Adding the text
 

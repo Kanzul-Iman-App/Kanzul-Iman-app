@@ -24,6 +24,8 @@ final _materialFonts = '$_flutterRoot/bin/cache/artifacts/material_fonts';
 
 /// Android's Arabic UI font, from Android Studio's layout preview fonts.
 const kPreviewArabicFamily = kArabicFallbackFamily;
+/// Android's Devanagari UI font, from the same folder.
+const kPreviewDevanagariFamily = 'NotoSansDevanagariUI';
 const _layoutlibFonts =
     'C:/Program Files/Android/Android Studio/plugins/design-tools/resources/layoutlib/data/fonts';
 
@@ -49,6 +51,8 @@ Future<void> loadPreviewFonts() async {
     '$_layoutlibFonts/NotoNaskhArabicUI-Regular.ttf',
     '$_layoutlibFonts/NotoNaskhArabicUI-Bold.ttf',
   ]);
+  // Android's Hindi font, for the Hindi translation.
+  await _load(kPreviewDevanagariFamily, ['$_layoutlibFonts/NotoSansDevanagariUI-VF.ttf']);
   await _load('MaterialIcons', ['$_materialFonts/MaterialIcons-Regular.otf']);
   if (!QuranRepo.instance.loaded) {
     QuranRepo.instance.parse(File('assets/data/pages.json').readAsStringSync());

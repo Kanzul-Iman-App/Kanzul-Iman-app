@@ -5,7 +5,7 @@
 | Module | Status |
 |---|---|
 | Holy Quran: 13-line Indo-Pak Mushaf with page-curl turning | Done |
-| Translation: Kanzul Iman by Imam Ahmad Raza Khan, English and Hindi | English done; Hindi text still to be added (see below) |
+| Translation: Kanzul Iman by Imam Ahmad Raza Khan, English and Hindi | Done (English and Hindi) |
 | Namaz Tracker | Done |
 | Prayer Times | Coming soon |
 
@@ -44,7 +44,7 @@ A feature without a `builder` appears on the dashboard as "Coming soon".
 The module offers only **Kanzul Iman**, the translation of Imam Ahmad Raza Khan, in English and Hindi.
 - **Screens:** a surah list with an English / Hindi switch, and an ayah-by-ayah reader. The reader shows the Arabic and the translation, and can copy an ayah or open it in the Mushaf. Text size and showing the Arabic are adjustable.
 - **English:** included, all 6236 verses. The text is Dawat-e-Islami's "An English Translation of Kanz ul Iman: The Treasure of Faith" (Maktaba-tul-Madina), taken from their online Quran with `tool/fetch_kanzul_iman_en.py`.
-- **Hindi:** not included yet. Until its file is added, the app shows the Arabic with a "not added yet" note.
+- **Hindi:** included, 6217 verses (the 19 verses of muqatta'at letters only, such as 2:1, have no translation, as in the printed edition). The text is from Dawat-e-Islami's Hindi edition "कन्ज़ुल ईमान मअ़ ख़ज़ाइनुल इ़रफ़ान" (Maktaba-tul-Madina). It was decoded from the PDF and split into verses by machine, so it should be proofread against the printed edition; [tool/hindi_kanzul_iman/README.md](tool/hindi_kanzul_iman/README.md) explains how.
 - Each language is one file in `assets/translations/`, made with `tool/import_translation.dart` from a plain text file with one verse per line. [assets/translations/README.md](assets/translations/README.md) describes the format.
 
 ## Namaz Tracker module
@@ -89,4 +89,4 @@ The tools in `test/tools/` also render preview images of the screens to `build/p
 - **Font:** DigitalKhatt IndoPak, © 2024 Amine Anane and © 2024 Tarteel Inc., under the SIL Open Font License 1.1 (see [assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 - **Quran text (Indo-Pak script):** `db_font2.json` from [quran8vs/IndoPak](https://github.com/quran8vs/IndoPak).
 - **Recitation audio:** [everyayah.com](https://everyayah.com).
-- **English Kanzul Iman:** Dawat-e-Islami ([dawateislami.net](https://www.dawateislami.net/quran)).
+- **English and Hindi Kanzul Iman:** Dawat-e-Islami, Maktaba-tul-Madina ([dawateislami.net](https://www.dawateislami.net/quran)).

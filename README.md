@@ -1,8 +1,23 @@
 # Kanzul-Iman-app
 
-**Holy Quran** is an Android app, built with Flutter, for reading the Quran in the printed 13-line Indo-Pak Mushaf style. Pages turn with a realistic page-curl animation.
+**Kanzul Iman** is a multi-purpose Islamic app for Android, built with Flutter. Each part of the app is a module on the home dashboard.
 
-## Features
+| Module | Status |
+|---|---|
+| Holy Quran: 13-line Indo-Pak Mushaf with page-curl turning | Done |
+| Translation: Kanzul Iman by Imam Ahmad Raza Khan, English and Hindi | Done; the translation text still has to be added (see below) |
+| Namaz Tracker | Done |
+| Prayer Times | Coming soon |
+
+## Adding a module
+
+1. Put the module's screens in their own folder under `lib/features/`, for example `lib/features/prayer_times/`.
+2. Add an `AppFeature` to `kFeatures` in `lib/features/registry.dart`, with a title, subtitle, icon and `builder`.
+3. If the module saves settings, give the feature an `init` function. It runs once when the app starts.
+
+A feature without a `builder` appears on the dashboard as "Coming soon".
+
+## Holy Quran module
 
 - **Mushaf reader:** 846 pages in the 13-line Indo-Pak layout.
   - A title page comes first, then Al-Fatihah on page 2 and Al-Baqarah on page 3.
@@ -23,6 +38,20 @@
   - open, rename or delete a bookmark by long-pressing it, with undo after a delete.
 - **Settings:** page-turn animation, night reading mode, keep screen on, reciter, continuous recitation, clear bookmarks.
 - **Continue reading:** a banner at the bottom of every screen.
+
+## Translation module
+
+The module offers only **Kanzul Iman**, the translation of Imam Ahmad Raza Khan, in English and Hindi.
+- **Screens:** a surah list with an English / Hindi switch, and an ayah-by-ayah reader. The reader shows the Arabic and the translation, and can copy an ayah or open it in the Mushaf. Text size and showing the Arabic are adjustable.
+- **The text is not included yet.** Each language is one file in `assets/translations/`, made with `tool/import_translation.dart` from a plain text file with one verse per line. [assets/translations/README.md](assets/translations/README.md) describes the format. Until a file is added, the app shows the Arabic with a "not added yet" note.
+
+## Namaz Tracker module
+
+- Mark each of the five daily prayers, for any day, as prayed on time, prayed as qaza, or missed.
+- See daily progress, the day streak, the month's on-time rate and the number of qaza prayers left to make up.
+- Browse past days in a week strip and a month calendar.
+
+Everything is stored on the device.
 
 ## Build
 

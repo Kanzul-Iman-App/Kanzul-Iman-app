@@ -1,6 +1,8 @@
 // Renders the app's blue screens to build/preview/screen_*.png at the size of
 // the reference screenshots (720x1600) for side-by-side checks.
 // Run: flutter test test/tools/render_screens_test.dart
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:holy_quran/data/app_state.dart';
@@ -15,6 +17,7 @@ import 'package:holy_quran/screens/dashboard_screen.dart';
 import 'package:holy_quran/screens/quran_home_screen.dart';
 import 'package:holy_quran/screens/juz_index_screen.dart';
 import 'package:holy_quran/screens/settings_screen.dart';
+import 'package:holy_quran/screens/splash_screen.dart';
 import 'package:holy_quran/screens/surah_index_screen.dart';
 import 'package:holy_quran/ui/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,6 +67,18 @@ void main() {
     }
 
     await shot('dashboard', const DashboardScreen());
+    // Splash: mid-animation (light sweeping) and at rest. Loading never
+    // finishes here, so it stays on screen.
+    final never = Completer<void>().future;
+    for (final (name, ms) in [('splash_sweep', 1400), ('splash', 2400)]) {
+      await shot(name, SplashScreen(ready: never, next: (_) => const SizedBox()),
+          before: () async {
+        await tester.runAsync(() => precacheImage(
+            const AssetImage('assets/images/logo.png'),
+            tester.element(find.byType(SplashScreen))));
+        await tester.pump(Duration(milliseconds: ms));
+      });
+    }
     await shot('home', const QuranHomeScreen());
     // Namaz tracker with a few days of sample entries.
     final namaz = NamazStore.instance..now = () => DateTime(2026, 12, 5);

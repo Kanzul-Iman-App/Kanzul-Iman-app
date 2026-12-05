@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/data/pages.json
     - assets/images/icon.png
+    - assets/images/logo.png
     - assets/fonts/OFL.txt
     - assets/translations/
 

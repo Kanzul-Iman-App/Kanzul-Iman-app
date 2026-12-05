@@ -7,6 +7,7 @@ import 'data/quran_repo.dart';
 import 'features/registry.dart';
 import 'reader/reader_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/splash_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
 
@@ -19,7 +20,8 @@ Future<void> main() async {
   });
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(kBlueStatusBar);
-  await Future.wait([
+  // Loading runs while the splash screen animates.
+  final ready = Future.wait([
     AppState.instance.load(),
     QuranRepo.instance.load(),
     for (final f in kFeatures)
@@ -27,11 +29,12 @@ Future<void> main() async {
   ]);
   openReader = (context, page) => Navigator.push(context,
       MaterialPageRoute(builder: (_) => ReaderScreen(initialPage: page)));
-  runApp(const HolyQuranApp());
+  runApp(HolyQuranApp(ready: ready));
 }
 
 class HolyQuranApp extends StatelessWidget {
-  const HolyQuranApp({super.key});
+  final Future<void> ready;
+  const HolyQuranApp({super.key, required this.ready});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +42,8 @@ class HolyQuranApp extends StatelessWidget {
       title: 'Kanzul Iman',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: const DashboardScreen(),
+      home: SplashScreen(
+          ready: ready, next: (_) => const DashboardScreen()),
     );
   }
 }

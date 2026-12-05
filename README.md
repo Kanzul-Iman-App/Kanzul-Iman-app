@@ -62,6 +62,16 @@ flutter build apk --release
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. It is signed with the debug key, so before publishing on Google Play, set up a release keystore in `android/app/build.gradle.kts`.
 
+### App icon and splash screen
+
+The launcher icons, the launch-screen logo, the web icons and `assets/images/logo.png` are all made from `tool/branding/logo_source.jpg`:
+
+```sh
+python tool/make_icons.py tool/branding/logo_source.jpg
+```
+
+When the app opens, the logo grows from the system launch screen with a golden glow, a light sweeps across it and the app name fades in (`lib/screens/splash_screen.dart`). The app loads its data while this plays.
+
 ### Regenerating the pagination
 
 `assets/data/pages.json` is generated from the Quran text using the bundled font:

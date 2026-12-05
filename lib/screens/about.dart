@@ -10,7 +10,7 @@ void showAbout(BuildContext context) {
     applicationVersion: 'Version $kAppVersion',
     applicationIcon: ClipRRect(
       borderRadius: BorderRadius.circular(8),
-      child: Image.asset('assets/images/icon.png', width: 52, height: 52),
+      child: Image.asset('assets/images/logo.png', width: 52, height: 52),
     ),
     applicationLegalese: 'Read the Holy Quran in the Indo-Pak Mushaf style.',
     children: const [

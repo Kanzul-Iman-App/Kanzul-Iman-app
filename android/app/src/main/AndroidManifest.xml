@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Recitation audio is streamed from everyayah.com -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
-        android:label="holy_quran"
+        android:label="Holy Quran"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

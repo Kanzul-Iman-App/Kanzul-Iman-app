@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../screens/quran_home_screen.dart';
 import 'app_feature.dart';
+import 'namaz/namaz_store.dart';
+import 'namaz/namaz_tracker_screen.dart';
 import 'translation/translation_data.dart';
 import 'translation/translation_home_screen.dart';
 
@@ -21,6 +23,14 @@ final List<AppFeature> kFeatures = [
     icon: Icons.translate,
     builder: (_) => const TranslationHomeScreen(),
     init: TranslationStore.instance.load,
+  ),
+  AppFeature(
+    id: 'namaz',
+    title: 'Namaz Tracker',
+    subtitle: 'Log your five daily prayers',
+    icon: Icons.task_alt,
+    builder: (_) => const NamazTrackerScreen(),
+    init: NamazStore.instance.load,
   ),
   const AppFeature(
     id: 'prayer_times',

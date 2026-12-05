@@ -8,6 +8,9 @@ import 'package:holy_quran/data/quran_repo.dart';
 import 'package:holy_quran/screens/bookmarks_screen.dart';
 import 'package:holy_quran/features/translation/translation_home_screen.dart';
 import 'package:holy_quran/features/translation/translation_reader_screen.dart';
+import 'package:holy_quran/features/namaz/namaz_history_screen.dart';
+import 'package:holy_quran/features/namaz/namaz_store.dart';
+import 'package:holy_quran/features/namaz/namaz_tracker_screen.dart';
 import 'package:holy_quran/screens/dashboard_screen.dart';
 import 'package:holy_quran/screens/quran_home_screen.dart';
 import 'package:holy_quran/screens/juz_index_screen.dart';
@@ -62,6 +65,22 @@ void main() {
 
     await shot('dashboard', const DashboardScreen());
     await shot('home', const QuranHomeScreen());
+    // Namaz tracker with a few days of sample entries.
+    final namaz = NamazStore.instance..now = () => DateTime(2026, 12, 5);
+    for (var d = 1; d <= 5; d++) {
+      for (final p in Prayer.values) {
+        final day = DateTime(2026, 12, d);
+        if (d == 5 && p.index > 2) continue;
+        namaz.set(day, p, (d + p.index) % 7 == 0
+            ? PrayerStatus.missed
+            : (d + p.index) % 5 == 0 ? PrayerStatus.qaza : PrayerStatus.onTime);
+      }
+    }
+    await shot('namaz', const NamazTrackerScreen());
+    await shot('namaz_history', NamazHistoryScreen(month: DateTime(2026, 12)));
+    namaz
+      ..clear()
+      ..now = DateTime.now;
     await shot('translation_home', const TranslationHomeScreen());
     await shot('translation_reader', const TranslationReaderScreen(surah: 2));
     await shot('home_menu', const QuranHomeScreen(), before: () async {

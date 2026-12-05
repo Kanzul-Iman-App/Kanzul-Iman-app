@@ -146,6 +146,26 @@ class AppState extends ChangeNotifier {
     _saveBookmarks();
   }
 
+  /// Puts a removed bookmark back at [index] (undo).
+  void restoreBookmark(int index, Bookmark b) {
+    bookmarks = [...bookmarks]..insert(index.clamp(0, bookmarks.length), b);
+    _saveBookmarks();
+  }
+
+  void renameBookmark(Bookmark b, String title) {
+    final t = title.trim().isEmpty ? defaultTitle(b.page) : title.trim();
+    bookmarks = [
+      for (final x in bookmarks)
+        identical(x, b) ? Bookmark(x.page, t, x.createdAt) : x,
+    ];
+    _saveBookmarks();
+  }
+
+  void clearBookmarks() {
+    bookmarks = [];
+    _saveBookmarks();
+  }
+
   void _saveBookmarks() {
     _p.setString(
         'bookmarks', jsonEncode([for (final b in bookmarks) b.toJson()]));

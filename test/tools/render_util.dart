@@ -18,28 +18,48 @@ Future<void> _load(String family, List<String> files) async {
   await loader.load();
 }
 
-/// Loads the Mushaf font plus a Windows UI font standing in for Roboto, so
-/// preview renders show real glyphs instead of test boxes.
+final _flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? 'C:/src/flutter';
+final _materialFonts = '$_flutterRoot/bin/cache/artifacts/material_fonts';
+
+/// Android's Arabic UI font, from Android Studio's layout preview fonts.
+const kPreviewArabicFamily = 'NotoNaskhArabicUI';
+const _layoutlibFonts =
+    'C:/Program Files/Android/Android Studio/plugins/design-tools/resources/layoutlib/data/fonts';
+
+/// Loads the Mushaf font plus the fonts an Android phone would use (Roboto,
+/// Noto Naskh Arabic UI), so preview renders show real glyphs instead of
+/// test boxes. Falls back to Segoe UI when Roboto is not available.
 Future<void> loadPreviewFonts() async {
   await _load(MushafLayout.fontFamily, ['assets/fonts/DigitalKhattIndoPak.otf']);
+  final roboto = [
+    for (final w in ['regular', 'italic', 'medium', 'mediumitalic', 'bold', 'bolditalic'])
+      '$_materialFonts/roboto-$w.ttf'
+  ];
   await _load('Roboto', [
-    'C:/Windows/Fonts/segoeui.ttf',
-    'C:/Windows/Fonts/segoeuii.ttf',
-    'C:/Windows/Fonts/segoeuib.ttf',
+    if (File(roboto.first).existsSync())
+      ...roboto
+    else ...[
+      'C:/Windows/Fonts/segoeui.ttf',
+      'C:/Windows/Fonts/segoeuii.ttf',
+      'C:/Windows/Fonts/segoeuib.ttf',
+    ],
   ]);
-  await _load('MaterialIcons', [
-    '${Platform.environment['FLUTTER_ROOT'] ?? 'C:/src/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'
+  await _load(kPreviewArabicFamily, [
+    '$_layoutlibFonts/NotoNaskhArabicUI-Regular.ttf',
+    '$_layoutlibFonts/NotoNaskhArabicUI-Bold.ttf',
   ]);
+  await _load('MaterialIcons', ['$_materialFonts/MaterialIcons-Regular.otf']);
   if (!QuranRepo.instance.loaded) {
     QuranRepo.instance.parse(File('assets/data/pages.json').readAsStringSync());
   }
 }
 
-Future<void> snapshot(WidgetTester tester, GlobalKey key, String path) async {
+Future<void> snapshot(WidgetTester tester, GlobalKey key, String path,
+    {double pixelRatio = 1}) async {
   await tester.runAsync(() async {
     final boundary =
         key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-    final ui.Image img = await boundary.toImage(pixelRatio: 1);
+    final ui.Image img = await boundary.toImage(pixelRatio: pixelRatio);
     final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
     File(path)
       ..createSync(recursive: true)

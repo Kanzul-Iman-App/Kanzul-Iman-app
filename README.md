@@ -7,7 +7,7 @@
 | Holy Quran: 13-line Indo-Pak Mushaf with page-curl turning | Done |
 | Translation: Kanzul Iman by Imam Ahmad Raza Khan, English and Hindi | Done (English and Hindi) |
 | Namaz Tracker | Done |
-| Prayer Times | Coming soon |
+| Prayer Times | Done |
 
 ## Adding a module
 
@@ -55,6 +55,15 @@ The module offers only **Kanzul Iman**, the translation of Imam Ahmad Raza Khan,
 
 Everything is stored on the device.
 
+## Prayer Times module
+
+- **Location:** choose a city (country → state → city, or search), or use the phone's GPS. The times are shown in that city's time zone.
+- **Calculation:** done on the device, with no internet needed. The default is the Karachi method with Hanafi Asr. Settings let you change the method, the Asr school, the high-latitude rule, minute offsets for each prayer, and the Hijri date.
+- **Day view:** today or any date, with a countdown to the next prayer. It also shows Sehri, Iftar, Ishraq, Chasht, Zawal and the makruh times.
+- **Monthly timetable:** for any month and year, and can be shared as a PDF.
+- **Azan notifications:** can be turned on or off for each prayer. Optional reminders before each prayer, and Sehri and Iftar alerts.
+- **Qibla compass and home-screen widget:** the widget shows the next prayer.
+
 ## Build
 
 ```sh
@@ -89,4 +98,5 @@ The tools in `test/tools/` also render preview images of the screens to `build/p
 - **Font:** DigitalKhatt IndoPak, © 2024 Amine Anane and © 2024 Tarteel Inc., under the SIL Open Font License 1.1 (see [assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 - **Quran text (Indo-Pak script):** `db_font2.json` from [quran8vs/IndoPak](https://github.com/quran8vs/IndoPak).
 - **Recitation audio:** [everyayah.com](https://everyayah.com).
+- **Prayer times:** [Adhan](https://github.com/batoulapps/adhan-dart) (MIT). City list from [GeoNames](https://www.geonames.org) (CC BY 4.0).
 - **English and Hindi Kanzul Iman:** Dawat-e-Islami, Maktaba-tul-Madina ([dawateislami.net](https://www.dawateislami.net/quran)).

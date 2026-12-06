@@ -14,7 +14,7 @@ modules:
 | Holy Quran: 13-line Indo-Pak Mushaf, page-curl turning, recitation | Done | `lib/reader/`, `lib/screens/` |
 | Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | Done (English and Hindi) | `lib/features/translation/` |
 | Namaz Tracker: log the five daily prayers, history | Done | `lib/features/namaz/` |
-| Prayer Times | Placeholder ("Coming soon") | none yet |
+| Prayer Times: offline times by city or GPS, any date, monthly timetable | Done (Phase 1) | `lib/features/prayer_times/` |
 
 - **Repo:** https://github.com/Kanzul-Iman-App/Kanzul-Iman-app, branch `main`.
 - **Local path:** `c:\Users\annus\OneDrive\Desktop\New folder\holy_quran`.
@@ -99,6 +99,30 @@ modules:
     B-Bharati font, finds verse circles in the Arabic picture, and aligns the
     text against the Urdu Kanz ul Iman, which is a reference only and not
     shipped. The text was made by machine and should be proofread.
+
+## Prayer Times
+
+- **Calculation:** on the device with the `adhan` package. No internet is needed.
+  - Defaults: Karachi method (Fajr and Isha at 18°), Hanafi Asr.
+  - Settings: method, Asr school, high-latitude rule, per-prayer minute
+    offsets, Hijri ±days.
+- **Code** (`lib/features/prayer_times/`):
+  - `prayer_calc.dart` (pure Dart):
+    - `PrayerSlot` (fajr, sunrise, dhuhr, asr, maghrib, isha) and
+      `PrayerSettings`.
+    - `DayTimes`: TZ times plus the extras (Sehri, Iftar, Ishraq, Chasht,
+      Zawal, makruh windows), with `current` and `next`.
+    - `PrayerCalc.forDay` and `forMonth`, and the Hijri helpers.
+  - `prayer_store.dart`: `PrayerStore`, saved under the keys `prayer.city` and
+    `prayer.settings`.
+  - `city_db.dart`: `CityDb` reads `assets/data/cities.json.gz`. This is
+    GeoNames cities15000 (CC-BY 4.0, credit needed): 31,811 cities with their
+    IANA time zones. Build it with `tool/cities/build_cities.py`.
+  - Screens: `prayer_times_screen.dart` (today or any date, countdown),
+    `city_picker_screen.dart` (GPS or country → state → city, plus search),
+    `monthly_timetable_screen.dart` and `prayer_settings_screen.dart`.
+- **Time zone:** times are shown in the selected city's zone (`timezone`
+  package), not the phone's.
 
 ## Branding
 

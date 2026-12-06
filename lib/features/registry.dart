@@ -4,6 +4,8 @@ import '../screens/quran_home_screen.dart';
 import 'app_feature.dart';
 import 'namaz/namaz_store.dart';
 import 'namaz/namaz_tracker_screen.dart';
+import 'prayer_times/prayer_store.dart';
+import 'prayer_times/prayer_times_screen.dart';
 import 'translation/translation_data.dart';
 import 'translation/translation_home_screen.dart';
 
@@ -32,10 +34,12 @@ final List<AppFeature> kFeatures = [
     builder: (_) => const NamazTrackerScreen(),
     init: NamazStore.instance.load,
   ),
-  const AppFeature(
+  AppFeature(
     id: 'prayer_times',
     title: 'Prayer Times',
-    subtitle: 'Coming soon',
+    subtitle: 'Daily times, monthly timetable',
     icon: Icons.access_time,
+    builder: (_) => const PrayerTimesScreen(),
+    init: PrayerStore.instance.load,
   ),
 ];

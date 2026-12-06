@@ -14,7 +14,7 @@ modules:
 | Holy Quran: 13-line Indo-Pak Mushaf, page-curl turning, recitation | Done | `lib/reader/`, `lib/screens/` |
 | Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | Done (English and Hindi) | `lib/features/translation/` |
 | Namaz Tracker: log the five daily prayers, history | Done | `lib/features/namaz/` |
-| Prayer Times: offline times by city or GPS, any date, monthly timetable | Done (Phase 1) | `lib/features/prayer_times/` |
+| Prayer Times: offline times by city or GPS, any date, monthly timetable, azan alerts, Qibla, home widget, PDF | Done | `lib/features/prayer_times/` |
 
 - **Repo:** https://github.com/Kanzul-Iman-App/Kanzul-Iman-app, branch `main`.
 - **Local path:** `c:\Users\annus\OneDrive\Desktop\New folder\holy_quran`.
@@ -123,6 +123,33 @@ modules:
     `monthly_timetable_screen.dart` and `prayer_settings_screen.dart`.
 - **Time zone:** times are shown in the selected city's zone (`timezone`
   package), not the phone's.
+- **Start-up:** `prayer_module.dart` `initPrayerModule` (the registry `init`)
+  awaits the store, then starts `AzanService` and `PrayerWidgetService`
+  without waiting for them.
+- **Azan notifications** (`azan_settings.dart`, `azan_service.dart`,
+  `azan_settings_section.dart`):
+  - Uses `flutter_local_notifications`, with settings saved under
+    `prayer.azan`.
+  - The pure planner `planAzanNotifications` schedules 30 days ahead, in UTC.
+    Ids are `day*20 + slot`.
+  - The window is refilled on every app start and on every change.
+  - Notifications use the default sound; no azan recording is bundled.
+  - The build turns on core library desugaring, with compileSdk ≥ 37.
+- **Qibla** (`qibla_screen.dart`):
+  - The bearing comes from adhan's `Qibla`, the heading from `flutter_compass`.
+  - On Android the heading is corrected by the magnetic declination, from the
+    `kanzul_iman/geomag` channel in `MainActivity.kt`.
+- **Home-screen widget:**
+  - Dart side: `prayer_widget_service.dart` uses `home_widget` to save
+    `pw_city`, `pw_hijri` and `pw_data`.
+  - `pw_data` is JSON holding the upcoming times.
+  - Android side: `PrayerWidgetProvider.kt`, with the files
+    `res/layout/prayer_widget.xml` and `res/xml/prayer_widget_info.xml`.
+  - It picks the next prayer itself, and refreshes through an RTC alarm and
+    every 30 minutes.
+- **PDF:** `timetable_pdf.dart` builds the monthly table with the `pdf`
+  package. It is Latin text only, because of the built-in fonts, and is shared
+  with `printing`.
 
 ## Branding
 

@@ -20,6 +20,8 @@ void showAbout(BuildContext context) {
           'DigitalKhatt IndoPak. © 2024 Amine Anane, © 2024 Tarteel Inc. SIL Open Font License 1.1.'),
       _Credit('Recitation',
           'Audio from everyayah.com. Needs an internet connection.'),
+      _Credit('Prayer times',
+          'Calculated on the device with the Adhan library (MIT licence). City list from GeoNames (geonames.org), CC BY 4.0.'),
     ],
   );
 }

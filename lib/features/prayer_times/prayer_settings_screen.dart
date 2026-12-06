@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'azan_settings_section.dart';
 import 'prayer_calc.dart';
 import 'prayer_store.dart';
 
@@ -131,9 +132,9 @@ class PrayerSettingsScreen extends StatelessWidget {
     );
   }
 
-  /// PHASE 2 HOOK: return `[SizedBox(height: 12), SettingsSection(...)]`
-  /// with the Azan notification settings.
-  List<Widget> _azanNotificationSection(BuildContext context) => const [];
+  /// PHASE 2 HOOK: the Azan notification settings (azan_settings_section.dart).
+  List<Widget> _azanNotificationSection(BuildContext context) =>
+      const [SizedBox(height: 12), AzanSettingsSection()];
 
   static Future<T?> _choose<T>(BuildContext context,
       {required String title,

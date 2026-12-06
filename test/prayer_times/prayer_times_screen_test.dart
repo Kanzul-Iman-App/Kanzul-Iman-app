@@ -76,4 +76,31 @@ void main() {
     await tester.pump();
     expect(PrayerStore.instance.settings.hanafiAsr, isFalse);
   });
+
+  testWidgets('polar night: monthly table marks estimated times',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+    await PrayerStore.instance.setCity(const City(
+        name: 'Tromso',
+        countryCode: 'NO',
+        countryName: 'Norway',
+        state: 'Troms',
+        lat: 69.6496,
+        lng: 18.9560,
+        timeZone: 'Europe/Oslo'));
+    await tester
+        .pumpWidget(app(const MonthlyTimetableScreen(year: 2026, month: 12)));
+    expect(find.byKey(const ValueKey('prayer-approximate-note')),
+        findsOneWidget);
+    expect(find.textContaining('based on latitude 65'), findsOneWidget);
+    expect(find.text('6 Sun *'), findsOneWidget);
+
+    // The times screen renders without an error for the same city.
+    await tester.pumpWidget(app(const PrayerTimesScreen()));
+    expect(find.textContaining('cannot be calculated'), findsNothing);
+    expect(find.text('Tromso, Troms, Norway'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

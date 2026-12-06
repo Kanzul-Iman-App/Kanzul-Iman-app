@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Azan notifications: the icon is referenced by name from Dart only, so
+     keep it from being removed by resource shrinking in release builds.
+     If an azan recording is added later as res/raw/azan.mp3, add
+     "@raw/azan" here too. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_azan" />

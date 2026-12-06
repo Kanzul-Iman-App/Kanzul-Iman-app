@@ -26,12 +26,18 @@ enum PrayerSlot {
 
 /// The calculation methods offered in the settings (all of adhan's).
 enum CalcMethodChoice {
-  karachi('University of Islamic Sciences, Karachi',
-      adhan.CalculationMethod.karachi),
+  karachi(
+    'University of Islamic Sciences, Karachi',
+    adhan.CalculationMethod.karachi,
+  ),
   muslimWorldLeague(
-      'Muslim World League', adhan.CalculationMethod.muslim_world_league),
-  egyptian('Egyptian General Authority of Survey',
-      adhan.CalculationMethod.egyptian),
+    'Muslim World League',
+    adhan.CalculationMethod.muslim_world_league,
+  ),
+  egyptian(
+    'Egyptian General Authority of Survey',
+    adhan.CalculationMethod.egyptian,
+  ),
   ummAlQura('Umm al-Qura, Makkah', adhan.CalculationMethod.umm_al_qura),
   northAmerica('ISNA (North America)', adhan.CalculationMethod.north_america),
   dubai('Dubai (Gulf region)', adhan.CalculationMethod.dubai),
@@ -41,7 +47,9 @@ enum CalcMethodChoice {
   turkey('Diyanet (Turkey)', adhan.CalculationMethod.turkey),
   tehran('Institute of Geophysics, Tehran', adhan.CalculationMethod.tehran),
   moonsightingCommittee(
-      'Moonsighting Committee', adhan.CalculationMethod.moon_sighting_committee);
+    'Moonsighting Committee',
+    adhan.CalculationMethod.moon_sighting_committee,
+  );
 
   final String label;
   final adhan.CalculationMethod adhanMethod;
@@ -50,10 +58,14 @@ enum CalcMethodChoice {
 
 /// How Fajr and Isha are bounded where twilight lasts all night.
 enum HighLatRule {
-  middleOfTheNight('Middle of the night',
-      adhan.HighLatitudeRule.middle_of_the_night),
-  seventhOfTheNight('One-seventh of the night',
-      adhan.HighLatitudeRule.seventh_of_the_night),
+  middleOfTheNight(
+    'Middle of the night',
+    adhan.HighLatitudeRule.middle_of_the_night,
+  ),
+  seventhOfTheNight(
+    'One-seventh of the night',
+    adhan.HighLatitudeRule.seventh_of_the_night,
+  ),
   twilightAngle('Twilight angle', adhan.HighLatitudeRule.twilight_angle);
 
   final String label;
@@ -99,38 +111,43 @@ class PrayerSettings {
     HighLatRule? highLatitudeRule,
     Map<PrayerSlot, int>? offsetMinutes,
     int? hijriAdjust,
-  }) =>
-      PrayerSettings(
-        method: method ?? this.method,
-        hanafiAsr: hanafiAsr ?? this.hanafiAsr,
-        highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
-        offsetMinutes: offsetMinutes ?? this.offsetMinutes,
-        hijriAdjust: hijriAdjust ?? this.hijriAdjust,
-      );
+  }) => PrayerSettings(
+    method: method ?? this.method,
+    hanafiAsr: hanafiAsr ?? this.hanafiAsr,
+    highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
+    offsetMinutes: offsetMinutes ?? this.offsetMinutes,
+    hijriAdjust: hijriAdjust ?? this.hijriAdjust,
+  );
 
   /// A copy with one slot's offset changed.
   PrayerSettings withOffset(PrayerSlot slot, int minutes) =>
       copyWith(offsetMinutes: {...offsetMinutes, slot: minutes});
 
   Map<String, dynamic> toJson() => {
-        'method': method.name,
-        'hanafiAsr': hanafiAsr,
-        'highLatitudeRule': highLatitudeRule.name,
-        'offsets': {
-          for (final e in offsetMinutes.entries)
-            if (e.value != 0) e.key.name: e.value,
-        },
-        'hijriAdjust': hijriAdjust,
-      };
+    'method': method.name,
+    'hanafiAsr': hanafiAsr,
+    'highLatitudeRule': highLatitudeRule.name,
+    'offsets': {
+      for (final e in offsetMinutes.entries)
+        if (e.value != 0) e.key.name: e.value,
+    },
+    'hijriAdjust': hijriAdjust,
+  };
 
   factory PrayerSettings.fromJson(Map<String, dynamic> j) {
     final offsets = j['offsets'];
     return PrayerSettings(
-      method: _byName(CalcMethodChoice.values, j['method'],
-          CalcMethodChoice.karachi),
+      method: _byName(
+        CalcMethodChoice.values,
+        j['method'],
+        CalcMethodChoice.karachi,
+      ),
       hanafiAsr: j['hanafiAsr'] is bool ? j['hanafiAsr'] as bool : true,
-      highLatitudeRule: _byName(HighLatRule.values, j['highLatitudeRule'],
-          HighLatRule.middleOfTheNight),
+      highLatitudeRule: _byName(
+        HighLatRule.values,
+        j['highLatitudeRule'],
+        HighLatRule.middleOfTheNight,
+      ),
       offsetMinutes: {
         if (offsets is Map)
           for (final e in offsets.entries)
@@ -138,8 +155,9 @@ class PrayerSettings {
               _byName(PrayerSlot.values, e.key, PrayerSlot.fajr):
                   (e.value as num).toInt().clamp(-30, 30),
       },
-      hijriAdjust:
-          j['hijriAdjust'] is num ? (j['hijriAdjust'] as num).toInt() : 0,
+      hijriAdjust: j['hijriAdjust'] is num
+          ? (j['hijriAdjust'] as num).toInt().clamp(-2, 2)
+          : 0,
     );
   }
 
@@ -153,8 +171,13 @@ class PrayerSettings {
       PrayerSlot.values.every((s) => other.offsetOf(s) == offsetOf(s));
 
   @override
-  int get hashCode => Object.hash(method, hanafiAsr, highLatitudeRule,
-      hijriAdjust, Object.hashAll(PrayerSlot.values.map(offsetOf)));
+  int get hashCode => Object.hash(
+    method,
+    hanafiAsr,
+    highLatitudeRule,
+    hijriAdjust,
+    Object.hashAll(PrayerSlot.values.map(offsetOf)),
+  );
 }
 
 /// A period of the day, e.g. a makruh (disliked) time for prayer.
@@ -174,6 +197,14 @@ class DayTimes {
   final DateTime date;
   final tz.TZDateTime fajr, sunrise, dhuhr, asr, maghrib, isha;
 
+  /// True when the sun does not rise or set at the city on this day (polar
+  /// day or night), so the times were computed for [approximateLatitude]
+  /// (same longitude) instead and are only an estimate.
+  final bool approximate;
+
+  /// The latitude actually used when [approximate]; null otherwise.
+  final double? approximateLatitude;
+
   DayTimes({
     required this.city,
     required this.settings,
@@ -184,16 +215,31 @@ class DayTimes {
     required this.asr,
     required this.maghrib,
     required this.isha,
+    this.approximate = false,
+    this.approximateLatitude,
   });
 
+  // The neighbouring days, computed on first use and then kept, so a screen
+  // that keeps this object does not recompute them every second.
+  late final DayTimes _yesterday = PrayerCalc.forDay(
+    city,
+    DateTime(date.year, date.month, date.day - 1),
+    settings,
+  );
+  late final DayTimes _tomorrow = PrayerCalc.forDay(
+    city,
+    DateTime(date.year, date.month, date.day + 1),
+    settings,
+  );
+
   tz.TZDateTime timeOf(PrayerSlot slot) => switch (slot) {
-        PrayerSlot.fajr => fajr,
-        PrayerSlot.sunrise => sunrise,
-        PrayerSlot.dhuhr => dhuhr,
-        PrayerSlot.asr => asr,
-        PrayerSlot.maghrib => maghrib,
-        PrayerSlot.isha => isha,
-      };
+    PrayerSlot.fajr => fajr,
+    PrayerSlot.sunrise => sunrise,
+    PrayerSlot.dhuhr => dhuhr,
+    PrayerSlot.asr => asr,
+    PrayerSlot.maghrib => maghrib,
+    PrayerSlot.isha => isha,
+  };
 
   // Extras found in Indo-Pak timetables.
 
@@ -208,8 +254,9 @@ class DayTimes {
 
   /// Chasht (Duha) begins: a quarter of the day (sunrise to sunset) after
   /// sunrise.
-  tz.TZDateTime get chasht =>
-      sunrise.add(Duration(seconds: maghrib.difference(sunrise).inSeconds ~/ 4));
+  tz.TZDateTime get chasht => sunrise.add(
+    Duration(seconds: maghrib.difference(sunrise).inSeconds ~/ 4),
+  );
 
   /// Zawal (the sun at its height, makruh): about 5 minutes before Zuhr.
   tz.TZDateTime get zawalStart => dhuhr.subtract(const Duration(minutes: 5));
@@ -217,15 +264,30 @@ class DayTimes {
 
   /// The three makruh windows: sunrise, zawal and sunset.
   List<TimeWindow> get makruhWindows => [
-        TimeWindow('Sunrise', sunrise, ishraq),
-        TimeWindow('Zawal', zawalStart, zawalEnd),
-        TimeWindow('Before sunset',
-            maghrib.subtract(const Duration(minutes: 20)), maghrib),
-      ];
+    TimeWindow('Sunrise', sunrise, ishraq),
+    TimeWindow('Zawal', zawalStart, zawalEnd),
+    TimeWindow(
+      'Before sunset',
+      maghrib.subtract(const Duration(minutes: 20)),
+      maghrib,
+    ),
+  ];
 
   /// The slot whose time has begun and not yet been followed by the next
-  /// one; null before Fajr. Includes sunrise (Fajr's time is over).
+  /// one. Includes sunrise (Fajr's time is over).
+  ///
+  /// Before this day's Fajr the previous day's times decide: Isha lasts
+  /// until Fajr, so this is [PrayerSlot.isha] once yesterday's Isha has
+  /// begun. In high-latitude summers yesterday's Isha can fall after
+  /// midnight; until it begins this is [PrayerSlot.maghrib], and null if
+  /// [now] is before yesterday's Maghrib.
   PrayerSlot? current(tz.TZDateTime now) {
+    if (fajr.isAfter(now)) {
+      final y = _yesterday;
+      if (!y.isha.isAfter(now)) return PrayerSlot.isha;
+      if (!y.maghrib.isAfter(now)) return PrayerSlot.maghrib;
+      return null;
+    }
     PrayerSlot? cur;
     for (final s in PrayerSlot.values) {
       if (!timeOf(s).isAfter(now)) cur = s;
@@ -233,17 +295,22 @@ class DayTimes {
     return cur;
   }
 
-  /// The next time after [now]; after Isha, tomorrow's Fajr.
-  ({PrayerSlot slot, tz.TZDateTime time}) next(tz.TZDateTime now,
-      {bool includeSunrise = true}) {
+  /// The next time after [now]; after Isha, tomorrow's Fajr. Before Fajr,
+  /// yesterday's Isha if it is still to come (it can fall after midnight in
+  /// high-latitude summers).
+  ({PrayerSlot slot, tz.TZDateTime time}) next(
+    tz.TZDateTime now, {
+    bool includeSunrise = true,
+  }) {
+    if (fajr.isAfter(now) && _yesterday.isha.isAfter(now)) {
+      return (slot: PrayerSlot.isha, time: _yesterday.isha);
+    }
     for (final s in PrayerSlot.values) {
       if (!includeSunrise && s == PrayerSlot.sunrise) continue;
       final t = timeOf(s);
       if (t.isAfter(now)) return (slot: s, time: t);
     }
-    final tomorrow = PrayerCalc.forDay(
-        city, DateTime(date.year, date.month, date.day + 1), settings);
-    return (slot: PrayerSlot.fajr, time: tomorrow.fajr);
+    return (slot: PrayerSlot.fajr, time: _tomorrow.fajr);
   }
 }
 
@@ -282,23 +349,92 @@ class PrayerCalc {
     final p = s.method.adhanMethod.getParameters();
     p.madhab = s.hanafiAsr ? adhan.Madhab.hanafi : adhan.Madhab.shafi;
     p.highLatitudeRule = s.highLatitudeRule.adhanRule;
+    // Methods with a fixed Isha interval (Umm al-Qura, Qatar) have no Isha
+    // angle, and adhan's twilight-angle rule then throws. The angle only
+    // sets that rule's Isha portion, which an interval method never uses.
+    if (p.ishaInterval > 0) p.ishaAngle ??= p.fajrAngle;
     return p;
   }
 
+  /// The latitude used instead of the city's when the sun does not rise or
+  /// set there (see [DayTimes.approximate]).
+  static const approximationLatitude = 65.0;
+
+  static bool _ordered(adhan.PrayerTimes pt) {
+    final t = [pt.fajr, pt.sunrise, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
+    for (var i = 1; i < t.length; i++) {
+      if (!t[i].isAfter(t[i - 1])) return false;
+    }
+    return true;
+  }
+
+  /// adhan's times for the UTC day [d]. Where adhan cannot compute them
+  /// (the sun does not rise or set: it throws, or the times come out of
+  /// order) the latitude is clamped to ±65°, then lowered a degree at a time
+  /// (down to 48°), keeping the longitude.
+  static ({adhan.PrayerTimes pt, double? usedLat}) _adhanTimes(
+    City city,
+    DateTime d,
+    adhan.CalculationParameters p,
+  ) {
+    final dc = adhan.DateComponents(d.year, d.month, d.day);
+    Object? error;
+    try {
+      final pt = adhan.PrayerTimes.utc(
+        adhan.Coordinates(city.lat, city.lng),
+        dc,
+        p,
+      );
+      if (_ordered(pt)) return (pt: pt, usedLat: null);
+    } on ArgumentError catch (e) {
+      error = e;
+    }
+    final sign = city.lat < 0 ? -1.0 : 1.0;
+    for (var lat = approximationLatitude; lat >= 48; lat--) {
+      if (lat >= city.lat.abs()) continue;
+      try {
+        final pt = adhan.PrayerTimes.utc(
+          adhan.Coordinates(sign * lat, city.lng),
+          dc,
+          p,
+        );
+        if (_ordered(pt)) return (pt: pt, usedLat: sign * lat);
+      } on ArgumentError catch (_) {
+        // Try a lower latitude.
+      }
+    }
+    throw error ??
+        StateError('Prayer times cannot be calculated for ${city.label}');
+  }
+
   /// The times of one calendar day ([date]'s year, month and day are used).
+  ///
+  /// Never throws for polar days/nights: the result is then marked
+  /// [DayTimes.approximate].
   static DayTimes forDay(City city, DateTime date, PrayerSettings s) {
     final loc = locationOf(city);
-    final pt = adhan.PrayerTimes.utc(
-      adhan.Coordinates(city.lat, city.lng),
-      adhan.DateComponents(date.year, date.month, date.day),
-      parametersFor(s),
-    );
+    final day = DateTime(date.year, date.month, date.day);
+    final params = parametersFor(s);
+    // adhan treats the date as a UTC day. Far from Greenwich (e.g. Apia,
+    // UTC+13) that day's times fall on the neighbouring local day, so check
+    // Zuhr's local date and shift the UTC day the other way if needed.
+    var r = _adhanTimes(city, day, params);
+    final z = tz.TZDateTime.from(r.pt.dhuhr, loc);
+    final zDay = DateTime(z.year, z.month, z.day);
+    if (zDay.isAfter(day)) {
+      r = _adhanTimes(city, DateTime(day.year, day.month, day.day - 1), params);
+    } else if (zDay.isBefore(day)) {
+      r = _adhanTimes(city, DateTime(day.year, day.month, day.day + 1), params);
+    }
+    final pt = r.pt;
     tz.TZDateTime conv(DateTime utc, PrayerSlot slot) =>
         tz.TZDateTime.from(utc, loc).add(Duration(minutes: s.offsetOf(slot)));
     return DayTimes(
       city: city,
       settings: s,
-      date: DateTime(date.year, date.month, date.day),
+      date: day,
+      approximate: r.usedLat != null,
+      approximateLatitude: r.usedLat,
       fajr: conv(pt.fajr, PrayerSlot.fajr),
       sunrise: conv(pt.sunrise, PrayerSlot.sunrise),
       dhuhr: conv(pt.dhuhr, PrayerSlot.dhuhr),
@@ -310,10 +446,14 @@ class PrayerCalc {
 
   /// Every day of one month.
   static List<DayTimes> forMonth(
-      City city, int year, int month, PrayerSettings s) {
+    City city,
+    int year,
+    int month,
+    PrayerSettings s,
+  ) {
     final days = DateTime(year, month + 1, 0).day;
     return [
-      for (var d = 1; d <= days; d++) forDay(city, DateTime(year, month, d), s)
+      for (var d = 1; d <= days; d++) forDay(city, DateTime(year, month, d), s),
     ];
   }
 
@@ -322,7 +462,8 @@ class PrayerCalc {
   static HijriCalendar? hijriOf(DateTime date, {int adjust = 0}) {
     try {
       return HijriCalendar.fromDate(
-          DateTime(date.year, date.month, date.day + adjust));
+        DateTime(date.year, date.month, date.day + adjust),
+      );
     } catch (_) {
       return null;
     }

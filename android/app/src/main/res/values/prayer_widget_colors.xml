@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen prayer widget. Keep in step with PrayerWidgetProvider.kt. -->
+<resources>
+    <color name="pw_bg_start">#0E47A1</color>
+    <color name="pw_bg_end">#062A63</color>
+    <color name="pw_border">#C9A043</color>
+    <color name="pw_gold">#F2C75C</color>
+    <color name="pw_text">#FFFFFF</color>
+    <color name="pw_text_dim">#C9D6EE</color>
+    <color name="pw_highlight">#33F2C75C</color>
+</resources>

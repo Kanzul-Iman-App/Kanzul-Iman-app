@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/app_state.dart';
 import '../data/quran_repo.dart';
+import '../features/progress/verse_bookmark_ui.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 
@@ -16,6 +17,18 @@ class BookmarksScreen extends StatelessWidget {
     final state = AppState.instance;
     return FramedScaffold(
       title: 'Bookmarks',
+      actions: pickPage
+          ? null
+          : [
+              IconButton(
+                tooltip: 'Translation bookmarks',
+                icon: const Icon(Icons.translate),
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const TranslationBookmarksScreen())),
+              ),
+            ],
       fab: FloatingActionButton(
         tooltip: 'Add bookmark',
         onPressed: () => _add(context),

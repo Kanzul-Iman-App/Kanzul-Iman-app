@@ -4,6 +4,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/app_state.dart';
 import '../data/quran_repo.dart';
+import '../features/progress/page_read_tracker.dart';
+import '../features/progress/progress_store.dart';
 import '../screens/bookmarks_screen.dart';
 import '../screens/juz_index_screen.dart';
 import '../screens/settings_screen.dart';
@@ -44,11 +46,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
   final _audio = Recitation();
   bool _toolbar = true;
   PageAnimation? _builtAnimation;
+  final _readTracker = PageReadTracker();
 
   @override
   void initState() {
     super.initState();
     state.setLastPage(_page);
+    ReadingProgressStore.instance.noteMushafActivity();
+    _readTracker.show(_page);
     state.addListener(_onState);
     _audio.addListener(_onAudio);
     _audio.onPageFinished = _onRecitationPageFinished;
@@ -57,6 +62,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   void dispose() {
+    _readTracker.dispose();
     state.removeListener(_onState);
     _audio.removeListener(_onAudio);
     _audio.dispose();
@@ -98,6 +104,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (page == _page) return;
     setState(() => _page = page);
     state.setLastPage(page);
+    _readTracker.show(page);
     // Follow the reader with the recitation.
     if (_audio.isActive && _audio.playingPage != page) {
       _audio.playPage(repo.pages[page - 1]);

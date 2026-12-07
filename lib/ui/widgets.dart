@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
 import '../data/quran_repo.dart';
+import '../data/surah_meta.dart';
+import '../features/progress/progress_store.dart';
+import '../features/translation/translation_reader_screen.dart';
 import 'ornate_frame.dart';
 import 'theme.dart';
 
@@ -216,25 +219,74 @@ class BlueTile extends StatelessWidget {
   }
 }
 
-/// Bottom banner: continue reading from the last page.
+/// Bottom banner: continue reading from the last Mushaf page, or from the
+/// last Translation verse when that was the most recent reading. A long press
+/// offers both when both exist.
 class ResumeBanner extends StatelessWidget {
   const ResumeBanner({super.key});
+
+  static void _openTranslation(BuildContext context, LastRead lr) =>
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  TranslationReaderScreen(surah: lr.surah, ayah: lr.ayah)));
+
+  static String _verseLabel(LastRead lr) =>
+      '${kSurahs[lr.surah - 1].nameEn} ${lr.surah}:${lr.ayah}';
+
+  Future<void> _choose(BuildContext context, int page, String mushafLabel,
+      LastRead lr) async {
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.menu_book, color: AppColors.primary),
+            title: const Text('Continue Mushaf'),
+            subtitle: Text(mushafLabel),
+            onTap: () => Navigator.pop(c, 'mushaf'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.translate, color: AppColors.primary),
+            title: const Text('Continue Translation'),
+            subtitle: Text(_verseLabel(lr)),
+            onTap: () => Navigator.pop(c, 'translation'),
+          ),
+        ]),
+      ),
+    );
+    if (!context.mounted) return;
+    if (v == 'mushaf') openReader(context, page);
+    if (v == 'translation') _openTranslation(context, lr);
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = AppState.instance;
+    final progress = ReadingProgressStore.instance..load();
     return ListenableBuilder(
-      listenable: state,
+      listenable: Listenable.merge([state, progress]),
       builder: (context, _) {
         final repo = QuranRepo.instance;
         final page = state.lastPage.clamp(1, repo.pageCount);
         final surah = repo.pages[page - 1].surah;
-        final started = state.hasLastPage;
+        final lr = progress.lastRead;
+        final lrValid = lr != null && lr.surah >= 1 && lr.surah <= kSurahs.length;
+        final translation = lrValid && progress.translationIsMostRecent;
+        final started = state.hasLastPage || translation;
+        final mushafLabel = 'Surah ${surah.nameEn} · Page $page';
+        void open() => translation
+            ? _openTranslation(context, lr)
+            : openReader(context, page);
         return Material(
           color: AppColors.primary,
           elevation: 8,
           child: InkWell(
-            onTap: () => openReader(context, page),
+            onTap: open,
+            onLongPress: lrValid && state.hasLastPage
+                ? () => _choose(context, page, mushafLabel, lr)
+                : null,
             child: SizedBox(
               height: 56,
               child: Row(children: [
@@ -248,13 +300,18 @@ class ResumeBanner extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(started ? 'Continue Reading' : 'Start Reading',
+                      Text(
+                          translation
+                              ? 'Continue Translation'
+                              : started
+                                  ? 'Continue Reading'
+                                  : 'Start Reading',
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text('Surah ${surah.nameEn} · Page $page',
+                      Text(translation ? _verseLabel(lr) : mushafLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -270,7 +327,7 @@ class ResumeBanner extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(3),
-                      onTap: () => openReader(context, page),
+                      onTap: open,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 18, vertical: 9),

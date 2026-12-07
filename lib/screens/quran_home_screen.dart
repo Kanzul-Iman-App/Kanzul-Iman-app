@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
+import '../features/progress/progress_screen.dart';
 import '../ui/widgets.dart';
 import 'about.dart';
 import 'bookmarks_screen.dart';
@@ -42,6 +43,8 @@ class QuranHomeScreen extends StatelessWidget {
             switch (v) {
               case 'night':
                 AppState.instance.setNightMode(!AppState.instance.nightMode);
+              case 'progress':
+                _push(context, const ProgressScreen());
               case 'settings':
                 _push(context, const SettingsScreen());
               case 'about':
@@ -53,6 +56,8 @@ class QuranHomeScreen extends StatelessWidget {
                 value: 'night',
                 checked: AppState.instance.nightMode,
                 child: const Text('Night reading mode')),
+            const PopupMenuItem(
+                value: 'progress', child: Text('Reading progress')),
             const PopupMenuItem(value: 'settings', child: Text('Settings')),
             const PopupMenuItem(value: 'about', child: Text('About')),
           ],

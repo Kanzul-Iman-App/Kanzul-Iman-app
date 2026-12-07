@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../screens/quran_home_screen.dart';
 import 'app_feature.dart';
 import 'calendar/calendar_screen.dart';
+import 'duas/duas_home_screen.dart';
 import 'namaz/namaz_store.dart';
 import 'namaz/namaz_tracker_screen.dart';
 import 'prayer_times/prayer_module.dart';
+import 'progress/progress_store.dart';
 import 'prayer_times/prayer_times_screen.dart';
 import 'ramadan/ramadan_screen.dart';
 import 'ramadan/ramadan_store.dart';
@@ -22,6 +24,7 @@ final List<AppFeature> kFeatures = [
     subtitle: '13-line Indo-Pak Mushaf',
     icon: Icons.menu_book,
     builder: (_) => const QuranHomeScreen(),
+    init: ReadingProgressStore.instance.load,
   ),
   AppFeature(
     id: 'translation',
@@ -69,5 +72,13 @@ final List<AppFeature> kFeatures = [
     icon: Icons.nightlight_round,
     builder: (_) => const RamadanScreen(),
     init: RamadanStore.instance.load,
+  ),
+  AppFeature(
+    id: 'duas',
+    title: 'Duas & Adhkar',
+    subtitle: 'Morning, evening, daily duas',
+    icon: Icons.volunteer_activism,
+    builder: (_) => const DuasHomeScreen(),
+    init: initDuasModule,
   ),
 ];

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +11,8 @@ import '../../data/surah_meta.dart';
 import '../../reader/layout.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import '../progress/progress_store.dart';
+import '../progress/verse_bookmark_ui.dart';
 import 'translation_audio.dart';
 import 'translation_data.dart';
 import 'translation_home_screen.dart';
@@ -46,6 +50,13 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
   int? _followed;
   String? _shownError;
 
+  /// Reading position: the top-most visible verse, saved (debounced) once
+  /// the user has scrolled, played or bookmarked here, and on leaving.
+  final _progress = ReadingProgressStore.instance;
+  Timer? _positionTimer;
+  bool _engaged = false;
+  int? _topAyah;
+
   int get surah => widget.surah;
   SurahInfo get _s => kSurahs[surah - 1];
 
@@ -53,6 +64,7 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
   void initState() {
     super.initState();
     _audio.addListener(_onAudio);
+    _progress.load();
   }
 
   @override
@@ -71,12 +83,66 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
 
   @override
   void dispose() {
+    _positionTimer?.cancel();
+    if (_engaged) _saveLastRead();
     _audio
       ..removeListener(_onAudio)
       ..dispose();
     _flash.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _engage() {
+    _engaged = true;
+    _schedulePosition();
+  }
+
+  void _schedulePosition() {
+    _positionTimer?.cancel();
+    _positionTimer = Timer(const Duration(milliseconds: 600), () {
+      _topAyah = _findTopAyah() ?? _topAyah;
+      if (_engaged) _saveLastRead();
+    });
+  }
+
+  void _saveLastRead() {
+    final a = (_topAyah ?? widget.ayah ?? 1).clamp(1, _s.ayahs);
+    final lr = _progress.lastRead;
+    if (lr != null && lr.surah == surah && lr.ayah == a &&
+        _progress.translationIsMostRecent) {
+      return;
+    }
+    _progress.setLastRead(surah, a, TranslationStore.instance.languageCode);
+  }
+
+  /// The first verse whose bottom is below the top of the list.
+  int? _findTopAyah() {
+    if (!mounted || !_scroll.hasClients) return null;
+    final px = _scroll.position.pixels;
+    int? best;
+    for (final MapEntry(key: a, value: k) in _keys.entries) {
+      final ro = k.currentContext?.findRenderObject();
+      if (ro is! RenderBox || !ro.attached || !ro.hasSize) continue;
+      final viewport = RenderAbstractViewport.maybeOf(ro);
+      if (viewport == null) continue;
+      final top = viewport.getOffsetToReveal(ro, 0).offset;
+      if (top + ro.size.height > px + 24 && (best == null || a < best)) {
+        best = a;
+      }
+    }
+    return best;
+  }
+
+  bool _onScrollNotification(ScrollNotification n) {
+    if (n is UserScrollNotification) _engaged = true;
+    if (n.depth == 0) _schedulePosition();
+    return false;
+  }
+
+  void _toggleBookmark(int ayah) {
+    _engage();
+    toggleVerseBookmark(context, surah, ayah);
   }
 
   void _openInMushaf(BuildContext context, int ayah) =>
@@ -188,6 +254,7 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
         return;
       }
     }
+    _engage();
     _audio.playFrom(surah, ayah);
   }
 
@@ -195,7 +262,7 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
   Widget build(BuildContext context) {
     final store = TranslationStore.instance;
     return ListenableBuilder(
-      listenable: Listenable.merge([store, _audio]),
+      listenable: Listenable.merge([store, _audio, _progress]),
       builder: (context, _) => Scaffold(
         backgroundColor: AppColors.light,
         appBar: AppBar(
@@ -244,7 +311,9 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
             final track = _audio.surah == surah ? _audio.currentTrack : null;
             final recited =
                 track == null || track.bismillah ? null : track.ayah;
-            return ListView.builder(
+            return NotificationListener<ScrollNotification>(
+              onNotification: _onScrollNotification,
+              child: ListView.builder(
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(10, 10, 10, 24),
               itemCount: _s.ayahs + 1,
@@ -262,6 +331,12 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
                       onPlay: () => _playFrom(i),
                       playing: recited == i && _audio.isPlaying,
                       highlight: highlight,
+                      bookmarked: _progress.isBookmarked(surah, i),
+                      onBookmark: () => _toggleBookmark(i),
+                      onBookmarkNote: () {
+                        _engage();
+                        editVerseBookmarkNote(context, surah, i);
+                      },
                     );
                 if (recited == i) return card(kRecitedVerseColor);
                 if (_flashAyah == i) {
@@ -275,6 +350,7 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
                 }
                 return card(null);
               },
+            ),
             );
           },
         ),
@@ -479,6 +555,14 @@ class AyahCard extends StatelessWidget {
   /// Background for the verse being recited (or opened from search).
   final Color? highlight;
 
+  /// Whether the verse is bookmarked; no bookmark button when [onBookmark]
+  /// is null.
+  final bool bookmarked;
+  final VoidCallback? onBookmark;
+
+  /// Adds the bookmark with a note (long-press on the button, or the menu).
+  final VoidCallback? onBookmarkNote;
+
   const AyahCard({
     super.key,
     required this.surah,
@@ -491,6 +575,9 @@ class AyahCard extends StatelessWidget {
     this.onPlay,
     this.playing = false,
     this.highlight,
+    this.bookmarked = false,
+    this.onBookmark,
+    this.onBookmarkNote,
   });
 
   void _copy(BuildContext context, String arabic) {
@@ -538,6 +625,22 @@ class AyahCard extends StatelessWidget {
                         fontWeight: FontWeight.w600)),
               ),
               const Spacer(),
+              if (onBookmark != null)
+                // Long-press adds a note, so the tooltip must not take it.
+                TooltipTheme(
+                  data: TooltipTheme.of(context)
+                      .copyWith(triggerMode: TooltipTriggerMode.manual),
+                  child: GestureDetector(
+                  onLongPress: onBookmarkNote,
+                  child: IconButton(
+                    tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark verse',
+                    icon: Icon(
+                        bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                        color: AppColors.primary),
+                    onPressed: onBookmark,
+                  ),
+                ),
+                ),
               if (onPlay != null)
                 IconButton(
                   tooltip: playing ? 'Pause recitation' : 'Play from here',
@@ -552,10 +655,18 @@ class AyahCard extends StatelessWidget {
                 onSelected: (v) {
                   if (v == 'copy') _copy(context, arabic);
                   if (v == 'mushaf') onOpenInMushaf();
+                  if (v == 'note') onBookmarkNote?.call();
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'copy', child: Text('Copy')),
-                  PopupMenuItem(value: 'mushaf', child: Text('Open in Mushaf')),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'copy', child: Text('Copy')),
+                  const PopupMenuItem(
+                      value: 'mushaf', child: Text('Open in Mushaf')),
+                  if (onBookmarkNote != null)
+                    PopupMenuItem(
+                        value: 'note',
+                        child: Text(bookmarked
+                            ? 'Edit bookmark note'
+                            : 'Bookmark with note')),
                 ],
               ),
             ]),

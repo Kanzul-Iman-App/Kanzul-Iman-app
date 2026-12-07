@@ -18,6 +18,8 @@ modules:
 | Tasbeeh: counters with targets, Tasbeeh-e-Fatima sequence | Done | `lib/features/tasbeeh/` |
 | Islamic Calendar: Hijri month grid, Islamic days and nights, upcoming events | Done | `lib/features/calendar/` |
 | Ramadan: Sehri/Iftar countdown, fasting and Taraweeh tracker, dashboard card in Ramadan | Done | `lib/features/ramadan/` |
+| Duas & Adhkar: morning/evening adhkar, after salah, daily life, Quranic duas, Durood | Done | `lib/features/duas/` |
+| Reading progress: translation bookmarks, continue reading, daily goal, khatam tracker | Done | `lib/features/progress/` |
 
 - **Repo:** https://github.com/Kanzul-Iman-App/Kanzul-Iman-app, branch `main`.
 - **Local path:** `c:\Users\annus\OneDrive\Desktop\New folder\holy_quran`.
@@ -206,6 +208,30 @@ modules:
   - `QazaStore` saves under the key `namaz.qaza_plan`, separate from
     `namaz.days`, and loads the first time its screen opens.
   - It opens from the Namaz Tracker's app bar, through the restore icon.
+
+## Duas and reading progress
+
+- **Duas:**
+  - `duas_data.dart` holds 66 entries in 7 categories.
+  - A Quranic dua stores only its verse reference. It is shown with the
+    Arabic from `QuranRepo` and the bundled Kanzul Iman translation. Never
+    write another translation for one.
+  - A hadith dua stores its Arabic, transliteration, meaning and source.
+    These should be checked by a scholar.
+  - `DuasStore` saves under `duas.favourites`, `duas.counts` (daily) and
+    `duas.translit`.
+- **Progress:**
+  - `ReadingProgressStore` saves under keys starting with `progress.`, and
+    loads through the Quran feature's `init`. It holds the last-read verse,
+    verse bookmarks, the Mushaf page log, the goal and streak, and the khatam
+    (846 pages).
+  - `page_read_tracker.dart`: a page counts as read after 3 s, or when the user
+    turns past it after 1 s.
+  - `ResumeBanner` in `lib/ui/widgets.dart` offers "Continue Translation" when
+    the Translation was used last.
+  - Entry points: the "Reading progress" item in the Quran home menu, and the
+    "Translation bookmarks" button on the Bookmarks screen.
+  - `AppState`'s `lastPage` and `bookmarks` are unchanged.
 
 ## Branding
 

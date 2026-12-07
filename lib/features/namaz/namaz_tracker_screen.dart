@@ -4,6 +4,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'namaz_history_screen.dart';
 import 'namaz_store.dart';
+import 'qaza_screen.dart';
 
 const kMonthNames = [
   'January', 'February', 'March', 'April', 'May', 'June', 'July', //
@@ -61,6 +62,12 @@ class _NamazTrackerScreenState extends State<NamazTrackerScreen> {
       title: 'Namaz Tracker',
       showBanner: false,
       actions: [
+        IconButton(
+          tooltip: 'Qaza Umri',
+          icon: const Icon(Icons.restore),
+          onPressed: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const QazaScreen())),
+        ),
         IconButton(
           tooltip: 'History',
           icon: const Icon(Icons.calendar_month),

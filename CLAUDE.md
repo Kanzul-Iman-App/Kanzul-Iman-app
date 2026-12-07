@@ -13,10 +13,11 @@ modules:
 |---|---|---|
 | Holy Quran: 13-line Indo-Pak Mushaf, page-curl turning, recitation | Done | `lib/reader/`, `lib/screens/` |
 | Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | Done (English and Hindi) | `lib/features/translation/` |
-| Namaz Tracker: log the five daily prayers, history | Done | `lib/features/namaz/` |
+| Namaz Tracker: log the five daily prayers, history, Qaza Umri calculator | Done | `lib/features/namaz/` |
 | Prayer Times: offline times by city or GPS, any date, monthly timetable, azan alerts, Qibla, home widget, PDF | Done | `lib/features/prayer_times/` |
 | Tasbeeh: counters with targets, Tasbeeh-e-Fatima sequence | Done | `lib/features/tasbeeh/` |
 | Islamic Calendar: Hijri month grid, Islamic days and nights, upcoming events | Done | `lib/features/calendar/` |
+| Ramadan: Sehri/Iftar countdown, fasting and Taraweeh tracker, dashboard card in Ramadan | Done | `lib/features/ramadan/` |
 
 - **Repo:** https://github.com/Kanzul-Iman-App/Kanzul-Iman-app, branch `main`.
 - **Local path:** `c:\Users\annus\OneDrive\Desktop\New folder\holy_quran`.
@@ -172,6 +173,24 @@ modules:
     `hijri` package, for 1356–1500 AH.
   - It applies `PrayerStore.settings.hijriAdjust`.
   - Weeks start on Monday.
+
+## Ramadan and Qaza Umri
+
+- **Ramadan:**
+  - `RamadanStore` saves under the key `ramadan.years`, with one record per
+    Hijri year: a fast status and a Taraweeh count (0, 8, 12 or 20 rakats) per
+    day.
+  - `ramadan_calc.dart` holds `RamadanInfo` and `FastTimes`. `RamadanClock.now`
+    can be replaced in tests.
+  - `RamadanDashboardCard` appears above the dashboard grid only in Ramadan or
+    the last 3 days of Sha'ban, and only when a city is set.
+  - The dashboard shows up to 4 rows of tiles.
+- **Qaza Umri** (in `lib/features/namaz/`):
+  - `qaza_calculator.dart` (pure Dart) counts 6 per day: 5 fard plus Witr. It
+    starts from the age of bulugh, and takes out haiz and nifas for women.
+  - `QazaStore` saves under the key `namaz.qaza_plan`, separate from
+    `namaz.days`, and loads the first time its screen opens.
+  - It opens from the Namaz Tracker's app bar, through the restore icon.
 
 ## Branding
 

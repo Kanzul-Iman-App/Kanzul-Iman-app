@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
 import '../features/app_feature.dart';
+import '../features/ramadan/ramadan_card.dart';
 import '../features/registry.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
@@ -17,10 +18,12 @@ class DashboardScreen extends StatelessWidget {
     if (builder == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          duration: const Duration(seconds: 2),
-          content: Text('${f.title} is coming soon, in sha Allah.'),
-        ));
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            content: Text('${f.title} is coming soon, in sha Allah.'),
+          ),
+        );
       return;
     }
     Navigator.push(context, MaterialPageRoute(builder: builder));
@@ -40,43 +43,60 @@ class DashboardScreen extends StatelessWidget {
               case 'night':
                 AppState.instance.setNightMode(!AppState.instance.nightMode);
               case 'settings':
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const SettingsScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                );
               case 'about':
                 showAbout(context);
             }
           },
           itemBuilder: (_) => [
             CheckedPopupMenuItem(
-                value: 'night',
-                checked: AppState.instance.nightMode,
-                child: const Text('Night reading mode')),
+              value: 'night',
+              checked: AppState.instance.nightMode,
+              child: const Text('Night reading mode'),
+            ),
             const PopupMenuItem(value: 'settings', child: Text('Settings')),
             const PopupMenuItem(value: 'about', child: Text('About')),
           ],
         ),
       ],
-      child: LayoutBuilder(builder: (context, c) {
-        const gap = 12.0;
-        const columns = 2;
-        final rows = (kFeatures.length / columns).ceil().clamp(1, 3);
-        final tileW = (c.maxWidth - gap * (columns - 1)) / columns;
-        final tileH = ((c.maxHeight - gap * (rows - 1)) / rows).clamp(120.0, 260.0);
-        return GridView.builder(
-          padding: EdgeInsets.zero,
-          itemCount: kFeatures.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: gap,
-            crossAxisSpacing: gap,
-            childAspectRatio: tileW / tileH,
+      // The Ramadan card takes no space outside Ramadan, so the grid then
+      // fills the frame exactly as before.
+      child: Column(
+        children: [
+          const RamadanDashboardCard(),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                const gap = 12.0;
+                const columns = 2;
+                final rows = (kFeatures.length / columns).ceil().clamp(1, 4);
+                final tileW = (c.maxWidth - gap * (columns - 1)) / columns;
+                final tileH = ((c.maxHeight - gap * (rows - 1)) / rows).clamp(
+                  120.0,
+                  260.0,
+                );
+                return GridView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: kFeatures.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: gap,
+                    crossAxisSpacing: gap,
+                    childAspectRatio: tileW / tileH,
+                  ),
+                  itemBuilder: (context, i) => FeatureTile(
+                    feature: kFeatures[i],
+                    onTap: () => _open(context, kFeatures[i]),
+                  ),
+                );
+              },
+            ),
           ),
-          itemBuilder: (context, i) => FeatureTile(
-            feature: kFeatures[i],
-            onTap: () => _open(context, kFeatures[i]),
-          ),
-        );
-      }),
+        ],
+      ),
     );
   }
 }
@@ -108,22 +128,31 @@ class FeatureTile extends StatelessWidget {
               children: [
                 Icon(feature.icon, color: Colors.white, size: 44),
                 const SizedBox(height: 10),
-                Text(feature.title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      shadows: [
-                        Shadow(color: Colors.black26, blurRadius: 2, offset: Offset(0, 1))
-                      ],
-                    )),
+                Text(
+                  feature.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black26,
+                        blurRadius: 2,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text(feature.subtitle,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: AppColors.subtitle,
-                        fontSize: 13,
-                        fontStyle: FontStyle.italic)),
+                Text(
+                  feature.subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.subtitle,
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
               ],
             ),
           ),

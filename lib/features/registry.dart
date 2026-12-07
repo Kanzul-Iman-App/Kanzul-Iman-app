@@ -7,6 +7,8 @@ import 'namaz/namaz_store.dart';
 import 'namaz/namaz_tracker_screen.dart';
 import 'prayer_times/prayer_module.dart';
 import 'prayer_times/prayer_times_screen.dart';
+import 'ramadan/ramadan_screen.dart';
+import 'ramadan/ramadan_store.dart';
 import 'tasbeeh/tasbeeh_screen.dart';
 import 'tasbeeh/tasbeeh_store.dart';
 import 'translation/translation_data.dart';
@@ -59,5 +61,13 @@ final List<AppFeature> kFeatures = [
     subtitle: 'Hijri dates, Islamic days',
     icon: Icons.calendar_month,
     builder: (_) => const IslamicCalendarScreen(),
+  ),
+  AppFeature(
+    id: 'ramadan',
+    title: 'Ramadan',
+    subtitle: 'Sehri, Iftar, fasts, Taraweeh',
+    icon: Icons.nightlight_round,
+    builder: (_) => const RamadanScreen(),
+    init: RamadanStore.instance.load,
   ),
 ];

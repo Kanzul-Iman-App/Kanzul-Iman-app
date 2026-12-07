@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/app_state.dart';
+import '../data/audio_focus.dart';
 import '../data/quran_repo.dart';
 
 /// Streams the recitation of one Mushaf page, ayah by ayah, from
@@ -11,6 +12,7 @@ import '../data/quran_repo.dart';
 class Recitation extends ChangeNotifier {
   final AudioPlayer _player = AudioPlayer();
   late final StreamSubscription<PlayerState> _sub;
+  late final StreamSubscription<PlayerException> _errors;
 
   int? playingPage;
   bool loading = false;
@@ -32,6 +34,10 @@ class Recitation extends ChangeNotifier {
     }, onError: (Object e, StackTrace st) {
       _fail(e);
     });
+    // just_audio 0.10 reports playback errors here, not on the state stream.
+    _errors = _player.errorStream.listen((e) {
+      if (playingPage != null) _fail(e);
+    });
   }
 
   bool get isActive => playingPage != null;
@@ -45,6 +51,10 @@ class Recitation extends ChangeNotifier {
 
   Future<void> playPage(MushafPageData page) async {
     final reciter = AppState.instance.reciter.id;
+    // Only one recitation at a time: the translation reader's pauses.
+    AudioFocus.instance.claim(this, () {
+      if (playingPage != null) stop();
+    });
     playingPage = page.number;
     loading = true;
     error = null;
@@ -89,7 +99,9 @@ class Recitation extends ChangeNotifier {
 
   @override
   void dispose() {
+    AudioFocus.instance.release(this);
     _sub.cancel();
+    _errors.cancel();
     _player.dispose();
     super.dispose();
   }

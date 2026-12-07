@@ -94,7 +94,7 @@ class _DuasHomeScreenState extends State<DuasHomeScreen> {
                       results.isEmpty ? 'No duas found' : 'Results (${results.length})'),
                   _Panel(children: [
                     for (final d in results)
-                      BlueTile(
+                      _DuaTile(
                         key: ValueKey('duas-result-${d.id}'),
                         title: d.title,
                         subtitle: d.category.title,
@@ -119,7 +119,7 @@ class _DuasHomeScreenState extends State<DuasHomeScreen> {
                     )
                   else
                     _Panel(children: [
-                      BlueTile(
+                      _DuaTile(
                         key: const ValueKey('duas-fav-all'),
                         title: 'All favourites',
                         subtitle: '${favs.length} duas',
@@ -129,7 +129,7 @@ class _DuasHomeScreenState extends State<DuasHomeScreen> {
                             DuaListScreen(title: 'Favourites', duas: favs)),
                       ),
                       for (final d in favs)
-                        BlueTile(
+                        _DuaTile(
                           key: ValueKey('duas-fav-tile-${d.id}'),
                           title: d.title,
                           subtitle: d.category.title,
@@ -153,7 +153,7 @@ class _DuasHomeScreenState extends State<DuasHomeScreen> {
       final (done, total) = store.progress(list);
       subtitle += ' · today $done/$total';
     }
-    return BlueTile(
+    return _DuaTile(
       key: ValueKey('duas-cat-${c.name}'),
       title: c.title,
       subtitle: subtitle,
@@ -176,6 +176,63 @@ class _SectionTitle extends StatelessWidget {
                 fontSize: 16,
                 fontWeight: FontWeight.w600)),
       );
+}
+
+/// A tile in the look of [BlueTile] whose subtitle wraps instead of
+/// overflowing, so long counts ("12 duas · today 0/12") fit narrow phones and
+/// large font sizes.
+class _DuaTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  const _DuaTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.primary,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: Colors.white24,
+        child: Container(
+          decoration: const BoxDecoration(
+            border: Border.symmetric(
+              vertical: BorderSide(color: AppColors.tileBorder, width: 2),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(3, 7, 4, 5),
+          child: Row(children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 16)),
+                  const SizedBox(height: 1.5),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          color: AppColors.subtitle,
+                          fontSize: 14,
+                          fontStyle: FontStyle.italic)),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 /// Tiles in the blue panel style of the index screens.

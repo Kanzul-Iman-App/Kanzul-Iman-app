@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../data/app_state.dart';
+import '../../data/audio_focus.dart';
 import '../../data/surah_meta.dart';
 import '../../reader/recitation.dart';
 
@@ -25,8 +26,8 @@ abstract class VersePlayer {
   /// The index of the playlist entry being played.
   Stream<int?> get indexStream;
 
-  /// Phase and playing changes. Errors (such as no internet) arrive as
-  /// stream errors.
+  /// Phase and playing changes. Errors (such as no internet, during loading
+  /// or playback) arrive as stream errors.
   Stream<VersePlayerState> get stateStream;
 
   /// Loads [urls] as the playlist, ready at [initialIndex]. Throws when the
@@ -44,14 +45,27 @@ abstract class VersePlayer {
 
 /// [VersePlayer] on top of just_audio.
 class JustAudioVersePlayer implements VersePlayer {
+  JustAudioVersePlayer() {
+    _subs
+      ..add(_p.playerStateStream.listen((s) => _state.add(toState(s)),
+          onError: _state.addError))
+      // just_audio 0.10 reports playback errors (such as a dropped
+      // connection) on errorStream, not on the state streams.
+      ..add(_p.errorStream.listen(_state.addError));
+  }
+
   final AudioPlayer _p = AudioPlayer();
+  final _state = StreamController<VersePlayerState>.broadcast();
+  final List<StreamSubscription<Object?>> _subs = [];
 
   @override
   Stream<int?> get indexStream => _p.currentIndexStream;
 
   @override
-  Stream<VersePlayerState> get stateStream =>
-      _p.playerStateStream.map((s) => VersePlayerState(
+  Stream<VersePlayerState> get stateStream => _state.stream;
+
+  /// Maps a just_audio state to a [VersePlayerState].
+  static VersePlayerState toState(PlayerState s) => VersePlayerState(
             switch (s.processingState) {
               ProcessingState.idle => VersePlayerPhase.idle,
               ProcessingState.loading ||
@@ -61,7 +75,7 @@ class JustAudioVersePlayer implements VersePlayer {
               ProcessingState.completed => VersePlayerPhase.completed,
             },
             playing: s.playing,
-          ));
+          );
 
   @override
   Future<void> load(List<String> urls, {int initialIndex = 0}) async {
@@ -89,7 +103,13 @@ class JustAudioVersePlayer implements VersePlayer {
   Future<void> setSpeed(double speed) => _p.setSpeed(speed);
 
   @override
-  Future<void> dispose() => _p.dispose();
+  Future<void> dispose() async {
+    for (final s in _subs) {
+      await s.cancel();
+    }
+    await _p.dispose();
+    await _state.close();
+  }
 }
 
 /// Creates the player the translation reader uses. Tests replace it with a
@@ -211,6 +231,7 @@ class TranslationAudioController extends ChangeNotifier {
   /// Starts reciting [surah] from [ayah] to the end of the surah.
   Future<void> playFrom(int surah, int ayah) async {
     final p = _ensurePlayer();
+    _claimFocus();
     final id = ++_loadId;
     this.surah = surah;
     playlist = buildPlaylist(surah, ayah);
@@ -246,12 +267,31 @@ class TranslationAudioController extends ChangeNotifier {
     final s = surah;
     if (s == null) return;
     if (status == RecitationStatus.paused && _player != null) {
+      _claimFocus();
       status = RecitationStatus.playing;
       notifyListeners();
       await _player!.play();
     } else if (status == RecitationStatus.idle ||
         status == RecitationStatus.error) {
       await playFrom(s, currentAyah ?? 1);
+    }
+  }
+
+  /// Takes the audio focus, pausing the Mushaf recitation if it plays.
+  void _claimFocus() => AudioFocus.instance.claim(this, interrupt);
+
+  /// Pauses for another player (the Mushaf reader): pauses when playing, and
+  /// cancels a load in progress (the bar stays open; play starts again at the
+  /// current verse).
+  void interrupt() {
+    if (_disposed) return;
+    if (status == RecitationStatus.playing) {
+      pause().ignore();
+    } else if (status == RecitationStatus.loading) {
+      _loadId++;
+      status = RecitationStatus.idle;
+      notifyListeners();
+      _player?.stop().ignore();
     }
   }
 
@@ -378,8 +418,16 @@ class TranslationAudioController extends ChangeNotifier {
         RecitationStatus.loading,
       VersePlayerPhase.ready =>
         s.playing ? RecitationStatus.playing : status,
+      // The player dropped to idle on its own while playing (not through
+      // stop): playback failed.
+      VersePlayerPhase.idle when status == RecitationStatus.playing =>
+        RecitationStatus.error,
       _ => status,
     };
+    if (next == RecitationStatus.error && status != RecitationStatus.error) {
+      _onError(StateError('player went idle while playing'));
+      return;
+    }
     if (next != status && status != RecitationStatus.error) {
       status = next;
       notifyListeners();
@@ -399,6 +447,7 @@ class TranslationAudioController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    AudioFocus.instance.release(this);
     _loadId++;
     for (final s in _subs) {
       s.cancel();

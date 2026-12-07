@@ -5,14 +5,18 @@
 ///
 /// Rules used:
 /// * Salah becomes fard at bulugh (adulthood). If the signs of bulugh are not
-///   known, the Hanafi maximum age of 15 (lunar reckoning is ignored here) is
-///   used for both boys and girls. With known signs it can be as early as 12
-///   for boys and 9 for girls; the user picks the age.
+///   known, the Hanafi maximum age of 15 is used for both boys and girls.
+///   With known signs it can be as early as 12 for boys and 9 for girls; the
+///   user picks the age. These ages are lunar (Hijri) years of about
+///   354.367 days each: pass `lunarYears: true` (the app does). The default
+///   `false` counts solar years and is kept for older callers.
 /// * Each missed day owes six prayers: the five fard (Fajr, Zuhr, Asr,
 ///   Maghrib, Isha) plus Witr, which is wajib.
 /// * A woman owes no salah during haiz (menstruation, 3 to 10 days a month)
 ///   or nifas (bleeding after childbirth, at most 40 days), so those days are
-///   taken out. Missed fasts are still owed after haiz, so fasts are not
+///   taken out. Bleeding during pregnancy is istihada, not haiz, so with
+///   [QazaWomanInfo.excludePregnancy] about 270 days per birth are not
+///   counted for haiz (the app turns this on). Missed fasts are still owed after haiz, so fasts are not
 ///   reduced.
 ///
 /// This is an estimate only. The screen advises asking a scholar.
@@ -48,6 +52,12 @@ class QazaRules {
   static const defaultHaizDays = 7;
 
   static const maxNifasDays = 40;
+
+  /// Days of pregnancy per birth, during which there is no haiz.
+  static const pregnancyDays = 270;
+
+  /// Mean lunar (Hijri) year: 12 × 29.530589 days.
+  static const lunarYearDays = 354.367;
 
   /// Days counted for one missed Ramadan.
   static const daysPerRamadan = 30;
@@ -115,10 +125,16 @@ class QazaWomanInfo {
   /// Days of nifas per birth, 0..40 (clamped).
   final int nifasDaysPerBirth;
 
+  /// Leave about [QazaRules.pregnancyDays] per birth out of the time haiz is
+  /// spread over: bleeding in pregnancy is istihada. Defaults to `false` for
+  /// older callers; the app passes `true`.
+  final bool excludePregnancy;
+
   const QazaWomanInfo({
     this.haizDaysPerMonth = QazaRules.defaultHaizDays,
     this.births = 0,
     this.nifasDaysPerBirth = QazaRules.maxNifasDays,
+    this.excludePregnancy = false,
   });
 }
 
@@ -136,10 +152,18 @@ int daysBetween(DateTime from, DateTime to) {
   return b.difference(a).inDays;
 }
 
-/// The date bulugh is reached: [birth] plus [age] years. A 29 February
-/// birthday falls on 1 March in a common year.
-DateTime bulughDate(DateTime birth, int age) =>
-    DateTime(birth.year + age, birth.month, birth.day);
+/// The date bulugh is reached: [birth] plus [age] years.
+///
+/// With [lunar] the years are lunar (Hijri) years of
+/// [QazaRules.lunarYearDays] days, as the Hanafi ages are; 15 lunar years are
+/// about 164 days fewer than 15 solar years. Without it (the default, kept for
+/// older callers) solar years are added and a 29 February birthday falls on
+/// 1 March in a common year.
+DateTime bulughDate(DateTime birth, int age, {bool lunar = false}) {
+  if (!lunar) return DateTime(birth.year + age, birth.month, birth.day);
+  final days = (age * QazaRules.lunarYearDays).round();
+  return DateTime(birth.year, birth.month, birth.day + days);
+}
 
 /// Takes haiz and nifas out of [periodDays] for a woman. Never negative.
 QazaEstimate _finish(
@@ -161,8 +185,12 @@ QazaEstimate _finish(
     final births = woman.births < 0 ? 0 : woman.births;
     nifas = births * perBirth;
     if (nifas > periodDays) nifas = periodDays;
-    // Haiz does not occur during nifas, so spread it over the rest.
-    haiz = ((periodDays - nifas) / QazaRules.avgMonthDays * perMonth).round();
+    // Haiz does not occur during nifas, nor during pregnancy (bleeding then
+    // is istihada), so spread it over the rest.
+    var base = periodDays - nifas;
+    if (woman.excludePregnancy) base -= births * QazaRules.pregnancyDays;
+    if (base < 0) base = 0;
+    haiz = (base / QazaRules.avgMonthDays * perMonth).round();
     if (haiz + nifas > periodDays) haiz = periodDays - nifas;
   }
   return QazaEstimate(
@@ -177,8 +205,9 @@ QazaEstimate _finish(
 /// Method (a): from the date of birth.
 ///
 /// Prayers are owed from the day bulugh was reached ([birth] + [bulughAge]
-/// years) up to, not including, [startedPraying]: the day regular prayer
-/// began (today, if not yet). Starting before bulugh gives zero.
+/// years, lunar when [lunarYears]) up to, not including, [startedPraying]:
+/// the day regular prayer began (today, if not yet). Starting before bulugh
+/// gives zero.
 QazaEstimate estimateFromDates({
   required DateTime birth,
   required DateTime startedPraying,
@@ -186,12 +215,16 @@ QazaEstimate estimateFromDates({
   int bulughAge = QazaRules.maxBulughAge,
   QazaWomanInfo woman = const QazaWomanInfo(),
   int fasts = 0,
+  bool lunarYears = false,
 }) {
   final age = bulughAge.clamp(
     QazaRules.minBulughAge(gender),
     QazaRules.maxBulughAge,
   );
-  final period = daysBetween(bulughDate(birth, age), startedPraying);
+  final period = daysBetween(
+    bulughDate(birth, age, lunar: lunarYears),
+    startedPraying,
+  );
   return _finish(period, gender, woman, fasts);
 }
 

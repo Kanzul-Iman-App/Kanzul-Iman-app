@@ -110,6 +110,32 @@ int _fold(int c) {
   // Devanagari: chandrabindu reads as anusvara; dandas are punctuation.
   if (c >= 0x900 && c <= 0x97F) {
     if (c == 0x901) return 0x902;
+    // Precomposed nukta letters read as their base letter, like the
+    // decomposed forms (letter + nukta, the nukta dropped).
+    switch (c) {
+      case 0x958:
+        return 0x915; // qa -> ka
+      case 0x959:
+        return 0x916; // khha -> kha
+      case 0x95A:
+        return 0x917; // ghha -> ga
+      case 0x95B:
+        return 0x91C; // za -> ja
+      case 0x95C:
+        return 0x921; // dddha -> dda
+      case 0x95D:
+        return 0x922; // rha -> ddha
+      case 0x95E:
+        return 0x92B; // fa -> pha
+      case 0x95F:
+        return 0x92F; // yya -> ya
+      case 0x929:
+        return 0x928; // nnna -> na
+      case 0x931:
+        return 0x930; // rra -> ra
+      case 0x934:
+        return 0x933; // llla -> lla
+    }
     if (c == 0x964 || c == 0x965) return _space;
     return c;
   }

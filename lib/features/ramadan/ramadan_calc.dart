@@ -68,9 +68,29 @@ class RamadanInfo {
   /// card.
   bool get showDashboardCard => isRamadan || isLastDaysOfShaban;
 
-  /// The latest Ramadan whose record can be edited: this one in Ramadan,
-  /// else the last one that has ended.
-  int get lastRecordYear => isRamadan ? year : year - 1;
+  /// The eve of Ramadan: 1 Ramadan is tomorrow, and the first Taraweeh is
+  /// prayed tonight.
+  bool get isEve => !isRamadan && daysUntil == 1;
+
+  /// The latest Ramadan whose record can be edited: this one in Ramadan or
+  /// on its eve (so the first Taraweeh can be ticked), else the last one that
+  /// has ended.
+  int get lastRecordYear => isRamadan || isEve ? year : year - 1;
+
+  /// Whether fast [day] of Ramadan [recordYear] may be marked: not yet on the
+  /// eve, as no fast of the coming Ramadan has begun.
+  bool canMarkFast(int recordYear, int day) => !(isEve && recordYear == year);
+
+  /// Whether Taraweeh [night] of Ramadan [recordYear] may be marked: on the
+  /// eve only night 1 (tonight), before the first fast.
+  bool canMarkTaraweeh(int recordYear, int night) =>
+      !(isEve && recordYear == year) || night == 1;
+
+  /// Whether [d] (date only) is one of the days of Ramadan [year].
+  bool isRamadanDay(DateTime d) {
+    final k = daysBetween(start, DateTime(d.year, d.month, d.day));
+    return k >= 0 && k < length;
+  }
 
   /// The Ramadan in effect or still to come, computed for [today] with the
   /// Hijri [adjust]. Null outside the supported Hijri range.
@@ -145,6 +165,23 @@ class FastTimes {
     return FastTimes(t, true, tomorrow.sehriEnds);
   }
 }
+
+/// The countdown part of the dashboard card: the next Sehri only when that
+/// Sehri opens a Ramadan fast, and Iftar only on a Ramadan day. After the last
+/// Iftar it is 'Eid Mubarak'; before Ramadan, with no fast ahead, it is null
+/// (the card's title already says when Ramadan begins).
+String? cardCountdown(RamadanInfo info, FastTimes t, tz.TZDateTime now) {
+  final fastAhead = t.nextIsSehri
+      ? info.isRamadanDay(t.nextTime)
+      : info.isRamadan;
+  if (fastAhead) return t.countdown(now);
+  if (info.isRamadan) return 'Eid Mubarak';
+  return null;
+}
+
+/// The next local midnight after [now], in [now]'s own time zone.
+tz.TZDateTime nextMidnight(tz.TZDateTime now) =>
+    tz.TZDateTime(now.location, now.year, now.month, now.day + 1);
 
 const _monthsShort = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //

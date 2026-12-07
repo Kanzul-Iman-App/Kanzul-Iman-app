@@ -182,7 +182,12 @@ class _RamadanScreenState extends State<RamadanScreen> {
 
   List<Widget> _record(BuildContext context, RamadanInfo info) {
     final latest = info.lastRecordYear;
-    final years = {latest, ...store.years.where((y) => y <= latest)}.toList()
+    final years = {
+      latest,
+      // On the eve the last Ramadan's record stays one tap away.
+      if (info.isEve) latest - 1,
+      ...store.years.where((y) => y <= latest),
+    }.toList()
       ..sort((a, b) => b - a);
     final year = years.contains(_year) ? _year! : latest;
     int length;
@@ -230,7 +235,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
         children: [
           Expanded(
             child: Text(
-              info.isRamadan && year == info.year
+              (info.isRamadan || info.isEve) && year == info.year
                   ? 'This Ramadan ($year AH)'
                   : 'Record of Ramadan $year AH',
               style: const TextStyle(
@@ -265,7 +270,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
             label: s.short,
             color: fastColor(s),
             highlighted: d == todayDay,
-            onTap: () => _chooseFast(year, d),
+            onTap: info.canMarkFast(year, d) ? () => _chooseFast(year, d) : null,
           );
         },
       ),
@@ -282,8 +287,12 @@ class _RamadanScreenState extends State<RamadanScreen> {
             label: r == 0 ? '' : '$r',
             color: r == 0 ? Colors.white : AppColors.primary,
             highlighted: n == todayDay,
-            onTap: () => store.toggleTaraweeh(year, n),
-            onLongPress: () => _chooseRakats(year, n),
+            onTap: info.canMarkTaraweeh(year, n)
+                ? () => store.toggleTaraweeh(year, n)
+                : null,
+            onLongPress: info.canMarkTaraweeh(year, n)
+                ? () => _chooseRakats(year, n)
+                : null,
           );
         },
       ),
@@ -481,7 +490,7 @@ class _Cell extends StatelessWidget {
   final String label;
   final Color color;
   final bool highlighted;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   const _Cell({
     super.key,

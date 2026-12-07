@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../data/quran_repo.dart';
 import '../data/surah_meta.dart';
 import '../features/progress/progress_store.dart';
+import '../features/translation/translation_data.dart';
 import '../features/translation/translation_reader_screen.dart';
 import 'ornate_frame.dart';
 import 'theme.dart';
@@ -225,15 +226,31 @@ class BlueTile extends StatelessWidget {
 class ResumeBanner extends StatelessWidget {
   const ResumeBanner({super.key});
 
-  static void _openTranslation(BuildContext context, LastRead lr) =>
-      Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (_) =>
-                  TranslationReaderScreen(surah: lr.surah, ayah: lr.ayah)));
+  /// [lr]'s ayah, clamped to the verses of its surah.
+  static int _ayahOf(LastRead lr) =>
+      lr.ayah.clamp(1, kSurahs[lr.surah - 1].ayahs);
+
+  /// Opens the translation at [lr], in the language it was read in when that
+  /// translation's file is available.
+  static Future<void> _openTranslation(BuildContext context, LastRead lr) async {
+    final store = TranslationStore.instance;
+    if (lr.language != store.languageCode) {
+      final info =
+          kTranslations.where((t) => t.languageCode == lr.language).firstOrNull;
+      if (info != null && await store.text(info) != null) {
+        store.setLanguage(lr.language);
+      }
+      if (!context.mounted) return;
+    }
+    await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) =>
+                TranslationReaderScreen(surah: lr.surah, ayah: _ayahOf(lr))));
+  }
 
   static String _verseLabel(LastRead lr) =>
-      '${kSurahs[lr.surah - 1].nameEn} ${lr.surah}:${lr.ayah}';
+      '${kSurahs[lr.surah - 1].nameEn} ${lr.surah}:${_ayahOf(lr)}';
 
   Future<void> _choose(BuildContext context, int page, String mushafLabel,
       LastRead lr) async {

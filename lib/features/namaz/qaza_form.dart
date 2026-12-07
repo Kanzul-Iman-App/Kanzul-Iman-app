@@ -92,7 +92,11 @@ Widget _numberField(
 class QazaCalculatorScreen extends StatefulWidget {
   /// Today; replaceable in tests.
   final DateTime? today;
-  const QazaCalculatorScreen({super.key, this.today});
+  /// Count the bulugh age in lunar (Hijri) years, as Hanafi fiqh does. The
+  /// app's Qaza screen passes `true`; the default is kept for older callers.
+  final bool lunarYears;
+
+  const QazaCalculatorScreen({super.key, this.today, this.lunarYears = false});
 
   @override
   State<QazaCalculatorScreen> createState() => _QazaCalculatorScreenState();
@@ -140,6 +144,7 @@ class _QazaCalculatorScreenState extends State<QazaCalculatorScreen> {
       haizDaysPerMonth: haiz,
       births: _parse(births) ?? 0,
       nifasDaysPerBirth: _parse(nifas) ?? QazaRules.maxNifasDays,
+      excludePregnancy: true,
     );
     final fasts = estimateFasts(
       ramadansMissed: _parse(ramadans) ?? 0,
@@ -155,6 +160,7 @@ class _QazaCalculatorScreenState extends State<QazaCalculatorScreen> {
         bulughAge: bulughAge,
         woman: woman,
         fasts: fasts,
+        lunarYears: widget.lunarYears,
       );
     }
     return estimateFromDuration(
@@ -296,7 +302,8 @@ class _QazaCalculatorScreenState extends State<QazaCalculatorScreen> {
                 ),
                 Text(
                   'Salah becomes fard at bulugh. If you do not know when the signs '
-                  'of adulthood appeared, the Hanafi maximum of 15 years is used. '
+                  'of adulthood appeared, the Hanafi maximum of 15 '
+                  '${widget.lunarYears ? 'lunar (Hijri) ' : ''}years is used. '
                   'With known signs it can be earlier: from 12 for boys, from 9 '
                   'for girls.',
                   style: _hint,

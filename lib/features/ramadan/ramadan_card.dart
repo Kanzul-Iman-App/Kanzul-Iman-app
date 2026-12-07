@@ -22,31 +22,55 @@ class _RamadanDashboardCardState extends State<RamadanDashboardCard> {
   final prayer = PrayerStore.instance;
   Timer? _ticker;
 
+  /// While the card is hidden: wakes the card at the next local midnight, so
+  /// it appears when Ramadan draws near without restarting the app.
+  Timer? _midnight;
+
   @override
   void dispose() {
     _ticker?.cancel();
+    _midnight?.cancel();
     super.dispose();
   }
 
-  /// Ticks once a second only while the card is shown.
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  /// Ticks once a second only while the card is shown and its route is
+  /// visible ([TickerMode] is off under a covering route).
   void _setTicking(bool on) {
     if (on && _ticker == null) {
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
-      });
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
     } else if (!on && _ticker != null) {
       _ticker!.cancel();
       _ticker = null;
     }
   }
 
+  /// Arms (or drops) the midnight wake-up while the card is hidden.
+  void _setMidnight(bool on) {
+    _midnight?.cancel();
+    _midnight = null;
+    final city = prayer.city;
+    if (!on || city == null) return;
+    final now = RamadanClock.nowIn(city);
+    final wait = nextMidnight(now).difference(now) + const Duration(seconds: 1);
+    _midnight = Timer(wait, () {
+      _midnight = null;
+      _refresh();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final visible = TickerMode.valuesOf(context).enabled;
     return ListenableBuilder(
       listenable: prayer,
       builder: (context, _) {
         final card = _card(context);
-        _setTicking(card != null);
+        _setTicking(card != null && visible);
+        _setMidnight(card == null);
         return card ?? const SizedBox.shrink();
       },
     );
@@ -72,9 +96,11 @@ class _RamadanDashboardCardState extends State<RamadanDashboardCard> {
         : info.daysUntil == 1
         ? 'Ramadan begins tomorrow'
         : 'Ramadan begins in ${info.daysUntil} days';
+    final countdown = cardCountdown(info, t, now);
     final line =
         'Sehri ends ${clockText(context, t.today.sehriEnds)} · '
-        'Iftar ${clockText(context, t.today.iftar)} · ${t.countdown(now)}';
+        'Iftar ${clockText(context, t.today.iftar)}'
+        '${countdown == null ? '' : ' · $countdown'}';
     return Padding(
       key: const ValueKey('ramadan-card'),
       padding: const EdgeInsets.only(bottom: 12),

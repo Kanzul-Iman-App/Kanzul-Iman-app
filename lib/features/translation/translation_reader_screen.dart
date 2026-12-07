@@ -145,8 +145,16 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
     toggleVerseBookmark(context, surah, ayah);
   }
 
-  void _openInMushaf(BuildContext context, int ayah) =>
-      openReader(context, QuranRepo.instance.pageOfAyah(surah, ayah));
+  /// Opens the Mushaf at [ayah]'s page, pausing the recitation first so the
+  /// two readers never play at once.
+  void _openInMushaf(BuildContext context, int ayah) {
+    _audio.interrupt();
+    openReader(context, QuranRepo.instance.pageOfAyah(surah, ayah));
+  }
+
+  /// The verse the app-bar "Open in Mushaf" opens: the top-most visible one.
+  int get _mushafAyah =>
+      (_findTopAyah() ?? _topAyah ?? widget.ayah ?? 1).clamp(1, _s.ayahs);
 
   GlobalKey _keyOf(int ayah) => _keys.putIfAbsent(ayah, GlobalKey.new);
 
@@ -279,7 +287,7 @@ class _TranslationReaderScreenState extends State<TranslationReaderScreen>
             IconButton(
               tooltip: 'Open in Mushaf',
               icon: const Icon(Icons.menu_book),
-              onPressed: () => _openInMushaf(context, 1),
+              onPressed: () => _openInMushaf(context, _mushafAyah),
             ),
             IconButton(
               tooltip: 'Reading options',

@@ -33,7 +33,7 @@ class _QazaScreenState extends State<QazaScreen> {
     final e = await Navigator.push<QazaEstimate>(
       context,
       MaterialPageRoute(
-        builder: (_) => QazaCalculatorScreen(today: store.today),
+        builder: (_) => QazaCalculatorScreen(today: store.today, lunarYears: true),
       ),
     );
     if (e != null) store.setPlanFromEstimate(e);

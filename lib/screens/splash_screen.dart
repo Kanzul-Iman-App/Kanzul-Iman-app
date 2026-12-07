@@ -41,7 +41,12 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    Future.wait([_intro.forward().orCancel.catchError((_) {}), widget.ready])
+    // Move on even if loading failed: the error is logged, and staying on
+    // the splash forever would be worse.
+    final ready = widget.ready.catchError((Object e, StackTrace s) {
+      debugPrint('Splash: loading failed: $e\n$s');
+    });
+    Future.wait([_intro.forward().orCancel.catchError((_) {}), ready])
         .then((_) {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(PageRouteBuilder<void>(

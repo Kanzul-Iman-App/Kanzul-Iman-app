@@ -36,6 +36,9 @@ class Recitation extends ChangeNotifier {
 
   bool get isActive => playingPage != null;
 
+  /// The everyayah.com address of one ayah's recitation by [reciter].
+  static String verseUrl(String reciter, int s, int a) => _url(reciter, s, a);
+
   static String _url(String reciter, int s, int a) =>
       'https://everyayah.com/data/$reciter/'
       '${s.toString().padLeft(3, '0')}${a.toString().padLeft(3, '0')}.mp3';

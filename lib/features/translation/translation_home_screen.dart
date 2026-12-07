@@ -5,6 +5,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'translation_data.dart';
 import 'translation_reader_screen.dart';
+import 'translation_search_screen.dart';
 
 /// Kanzul Iman translation: language switch and the list of surahs.
 class TranslationHomeScreen extends StatelessWidget {
@@ -15,6 +16,16 @@ class TranslationHomeScreen extends StatelessWidget {
     final store = TranslationStore.instance;
     return FramedScaffold(
       title: 'Kanzul Iman Translation',
+      actions: [
+        IconButton(
+          tooltip: 'Search translation',
+          icon: const Icon(Icons.search),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const TranslationSearchScreen()),
+          ),
+        ),
+      ],
       child: ListenableBuilder(
         listenable: store,
         builder: (context, _) => Column(children: [

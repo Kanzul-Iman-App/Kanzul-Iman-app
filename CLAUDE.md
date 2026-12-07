@@ -12,7 +12,7 @@ modules:
 | Module | Status | Code |
 |---|---|---|
 | Holy Quran: 13-line Indo-Pak Mushaf, page-curl turning, recitation | Done | `lib/reader/`, `lib/screens/` |
-| Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | Done (English and Hindi) | `lib/features/translation/` |
+| Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi, search, verse recitation | Done (English and Hindi) | `lib/features/translation/` |
 | Namaz Tracker: log the five daily prayers, history, Qaza Umri calculator | Done | `lib/features/namaz/` |
 | Prayer Times: offline times by city or GPS, any date, monthly timetable, azan alerts, Qibla, home widget, PDF | Done | `lib/features/prayer_times/` |
 | Tasbeeh: counters with targets, Tasbeeh-e-Fatima sequence | Done | `lib/features/tasbeeh/` |
@@ -105,6 +105,21 @@ modules:
     B-Bharati font, finds verse circles in the Arabic picture, and aligns the
     text against the Urdu Kanz ul Iman, which is a reference only and not
     shipped. The text was made by machine and should be proofread.
+
+- **Search:**
+  - Code: `translation_search.dart` (pure Dart, with the index built in an
+    isolate through `compute`) and `translation_search_screen.dart`.
+  - It searches English, Hindi and the Arabic text, with all words required.
+    It also takes "phrases", references such as `2:255` and surah names.
+  - Recent searches are saved under `translation.recent_searches`.
+  - Tapping a result opens `TranslationReaderScreen(surah:, ayah:)`, which
+    scrolls to that verse and highlights it.
+- **Recitation in the reader:**
+  - `translation_audio.dart` holds `TranslationAudioController` and the
+    `VersePlayer` interface. Tests swap in a fake through `createVersePlayer`.
+  - The audio comes from everyayah, through `Recitation.verseUrl`.
+  - The reader has a play button on each verse and a mini player with repeat
+    (×1/3/5/∞), speed and follow settings.
 
 ## Prayer Times
 

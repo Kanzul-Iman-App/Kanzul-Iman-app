@@ -15,6 +15,8 @@ modules:
 | Translation: Kanzul Iman (Imam Ahmad Raza Khan), English and Hindi | Done (English and Hindi) | `lib/features/translation/` |
 | Namaz Tracker: log the five daily prayers, history | Done | `lib/features/namaz/` |
 | Prayer Times: offline times by city or GPS, any date, monthly timetable, azan alerts, Qibla, home widget, PDF | Done | `lib/features/prayer_times/` |
+| Tasbeeh: counters with targets, Tasbeeh-e-Fatima sequence | Done | `lib/features/tasbeeh/` |
+| Islamic Calendar: Hijri month grid, Islamic days and nights, upcoming events | Done | `lib/features/calendar/` |
 
 - **Repo:** https://github.com/Kanzul-Iman-App/Kanzul-Iman-app, branch `main`.
 - **Local path:** `c:\Users\annus\OneDrive\Desktop\New folder\holy_quran`.
@@ -153,6 +155,23 @@ modules:
 - **PDF:** `timetable_pdf.dart` builds the monthly table with the `pdf`
   package. It is Latin text only, because of the built-in fonts, and is shared
   with `printing`.
+
+## Tasbeeh and Islamic Calendar
+
+- **Tasbeeh:**
+  - `TasbeehStore` saves under keys starting with `tasbeeh.`.
+  - It has six built-in counters (they can't be edited) and custom ones.
+  - When a round reaches its target, the count resets and the round count goes
+    up by one.
+  - Tasbeeh-e-Fatima mode counts 33/33/34 across the first three built-in
+    counters.
+  - The vibration uses `HapticFeedback`.
+- **Calendar:**
+  - `islamic_events.dart` holds the event list.
+  - `hijri_month.dart` has the Hijri↔Gregorian helpers: Umm al-Qura through the
+    `hijri` package, for 1356–1500 AH.
+  - It applies `PrayerStore.settings.hijriAdjust`.
+  - Weeks start on Monday.
 
 ## Branding
 

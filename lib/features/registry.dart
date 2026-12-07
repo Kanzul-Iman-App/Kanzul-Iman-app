@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../screens/quran_home_screen.dart';
 import 'app_feature.dart';
+import 'calendar/calendar_screen.dart';
 import 'namaz/namaz_store.dart';
 import 'namaz/namaz_tracker_screen.dart';
 import 'prayer_times/prayer_module.dart';
 import 'prayer_times/prayer_times_screen.dart';
+import 'tasbeeh/tasbeeh_screen.dart';
+import 'tasbeeh/tasbeeh_store.dart';
 import 'translation/translation_data.dart';
 import 'translation/translation_home_screen.dart';
 
@@ -41,5 +44,20 @@ final List<AppFeature> kFeatures = [
     icon: Icons.access_time,
     builder: (_) => const PrayerTimesScreen(),
     init: initPrayerModule,
+  ),
+  AppFeature(
+    id: 'tasbeeh',
+    title: 'Tasbeeh',
+    subtitle: 'Digital counter',
+    icon: Icons.touch_app,
+    builder: (_) => const TasbeehScreen(),
+    init: TasbeehStore.instance.load,
+  ),
+  AppFeature(
+    id: 'calendar',
+    title: 'Islamic Calendar',
+    subtitle: 'Hijri dates, Islamic days',
+    icon: Icons.calendar_month,
+    builder: (_) => const IslamicCalendarScreen(),
   ),
 ];

@@ -28,6 +28,9 @@ modules:
   English. No other translation or source is acceptable.
 - **Keep out of git:** keystores, `android/key.properties` and
   `local.properties`. Do not ship the QuranWBW font.
+- **Tests:** never skip, delete or modify an existing test; the user counts
+  that as a failure. Add new tests freely. If an existing test breaks, fix the
+  code. The plan for the current feature batch is in `ROADMAP.md`.
 - **Copyright:** the translation texts are Dawat-e-Islami editions. The user
   should get Dawat-e-Islami's permission before publishing.
 

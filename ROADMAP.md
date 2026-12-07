@@ -1,5 +1,11 @@
 # Roadmap: 8 new features
 
+**Status: complete (December 2026).**
+
+- Phase commits: aa83d14, 3485673, 6a61a86, dbd1fe4.
+- Review fixes: e52c4b2.
+- Tests: 292, all passing. No existing test was modified, skipped or deleted.
+
 This roadmap covers 8 features in four phases. Each phase builds two features that don't touch the same files, so two agents build them in parallel.
 
 ## Gate after every phase
